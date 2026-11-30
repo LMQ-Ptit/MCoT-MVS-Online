@@ -6,7 +6,7 @@ ENV_DIR="/kaggle/working/miniconda/envs/mcot-vllm"
 PYTHON="${ENV_DIR}/bin/python"
 TORCH_INDEX="https://download.pytorch.org/whl/cu126"
 VLLM_WHEEL="https://github.com/vllm-project/vllm/releases/download/v0.9.2/vllm-0.9.2%2Bcu126-cp38-abi3-manylinux1_x86_64.whl#sha256=d47bda5d71e03d975db5e0939fdb639dc8b9cd3e458ad4ab1f72b65ef630140d"
-MODEL="Qwen/Qwen2.5-VL-3B-Instruct"
+MODEL="${MCOT_VLLM_MODEL:-Qwen/Qwen2.5-VL-3B-Instruct}"
 
 export PYTHONPATH=""
 export PYTHONNOUSERSITE=1
@@ -44,6 +44,9 @@ case "${1:-}" in
             memory_utilization=0.60
             max_sequences=1
             extra_args=(--enforce-eager)
+        fi
+        if [[ -n "${MCOT_VLLM_QUANTIZATION:-}" ]]; then
+            extra_args+=(--quantization "$MCOT_VLLM_QUANTIZATION")
         fi
         export CUDA_VISIBLE_DEVICES="${MCOT_VLLM_GPU:-$gpu}"
         export VLLM_USE_V1=0
