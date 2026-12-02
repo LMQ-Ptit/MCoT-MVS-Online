@@ -1,0 +1,8 @@
+{
+  "dress_type": "toptee",
+  "num_queries": 1961,
+  "gallery_size": 5373,
+  "recall_at_10": 58.18459969403366,
+  "recall_at_50": 79.70423253442121,
+  "timestamp": "2026-11-29 09:15:21"
+}

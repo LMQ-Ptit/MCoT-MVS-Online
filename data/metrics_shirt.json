@@ -1,0 +1,8 @@
+{
+  "dress_type": "shirt",
+  "num_queries": 2038,
+  "gallery_size": 6346,
+  "recall_at_10": 53.140333660451425,
+  "recall_at_50": 73.74877330716389,
+  "timestamp": "2026-11-29 12:11:42"
+}
