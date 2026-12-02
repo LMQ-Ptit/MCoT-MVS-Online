@@ -130,10 +130,10 @@ class IdentityNonlinearBlock(nn.Module):
         return x + self.block(x)
     
 class CIRModel(nn.Module):
-    def __init__(self, model_name="ViT-H-14",loss_weight=10.0):
+    def __init__(self, model_name="ViT-H-14", loss_weight=10.0, *, pretrained="laion2b_s32b_b79k"):
         super(CIRModel, self).__init__()
 
-        self.clip,self.preprocess_train,self.preprocess_val = open_clip.create_model_and_transforms('ViT-H-14', pretrained='laion2b_s32b_b79k')
+        self.clip,self.preprocess_train,self.preprocess_val = open_clip.create_model_and_transforms('ViT-H-14', pretrained=pretrained)
         self.tokenizer = open_clip.get_tokenizer('ViT-H-14')
         self.crossentropy_criterion = nn.CrossEntropyLoss()
         self.tri_combiner_1 = TriCombiner(

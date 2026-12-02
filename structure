@@ -1,0 +1,48 @@
+CHƯƠNG 2. CƠ SỞ LÝ THUYẾT
+
+2.1. Bài toán truy hồi ảnh kết hợp (Composed Image Retrieval)
+    Ảnh tham chiếu, mô tả chỉnh sửa, ảnh đích và xếp hạng kết quả.
+
+2.2. OpenCLIP ViT-H/14
+    2.2.1. Tổng quan về CLIP và biến thể OpenCLIP ViT-H/14
+    2.2.2. Kiến trúc bộ mã hóa ảnh ViT-H/14
+    2.2.3. Kiến trúc bộ mã hóa văn bản
+    2.2.4. Học tương phản và độ tương đồng ảnh–văn bản
+
+2.3. Các mô hình tạo mặt nạ đối tượng và trích xuất đặc trưng vùng
+    2.3.1. Tổng quan luồng tạo mặt nạ
+        Phân biệt nhãn, hộp bao, mặt nạ và vector đặc trưng vùng.
+        Ảnh tham chiếu → RAM++ → nhãn → Grounding DINO → hộp bao → SAM 2.1 → mặt nạ.
+        Ảnh tham chiếu → OpenCLIP → token patch. Mặt nạ và token patch được dùng để tạo vector cho từng vùng.
+        Mã dự án: segment/get_masks.py, segment/pipeline.py.
+
+    2.3.2. RAM++ (Swin-L) — gán nhãn ảnh
+        Giải thích bộ mã hóa ảnh Swin-L với các tầng phân cấp và cửa sổ dịch chuyển. Trình bày bộ mã hóa văn bản và bộ giải mã căn chỉnh dùng cross-attention để đối chiếu mô tả nhãn với đặc trưng ảnh.
+        Trong dự án, mô hình nhận ảnh tham chiếu và trả nhãn. Các nhãn được ghép thành chuỗi đầu vào cho Grounding DINO.
+        Nguồn gốc: https://arxiv.org/abs/2310.15200
+        Mã dự án: segment/ram_utils.py, segment/pipeline.py.
+
+    2.3.3. Grounding DINO Tiny — định vị đối tượng bằng văn bản
+        Trình bày hai bộ mã hóa ảnh và văn bản, khối tăng cường đặc trưng, bước chọn truy vấn theo ngôn ngữ và bộ giải mã liên phương thức dự đoán hộp bao.
+        Trong dự án, cấu hình mặc định là IDEA-Research/grounding-dino-tiny. Mô hình nhận ảnh và chuỗi nhãn, sau đó trả hộp bao, điểm và nhãn tương ứng. Hộp bao được chuyển sang SAM 2.1.
+        Nguồn gốc: https://arxiv.org/abs/2303.05499
+        Mã dự án: segment/get_masks.py, segment/dino_utils.py.
+
+    2.3.4. SAM 2.1 Hiera Large — tạo mặt nạ theo hộp bao
+        Trình bày bộ mã hóa ảnh phân cấp Hiera và đặc trưng đa tỉ lệ. Giải thích cách bộ mã hóa lời nhắc biểu diễn tọa độ hộp bao và cách bộ giải mã dùng đặc trưng ảnh cùng lời nhắc để dự đoán mặt nạ. Nhắc ngắn về bộ nhớ của SAM 2 khi giới thiệu khả năng xử lý video.
+        Trong dự án, SAM2ImagePredictor xử lý ảnh tĩnh và được gọi với multimask_output=False để trả một mặt nạ cho mỗi hộp đầu vào.
+        Nguồn gốc: https://arxiv.org/abs/2408.00714
+        Mã dự án: segment/sam_utils.py, segment/sam2/checkpoints/sam2.1_hiera_l.yaml.
+
+    2.3.5. Tổng hợp đặc trưng OpenCLIP theo mặt nạ
+        Dẫn lại mục 2.2 về kiến trúc OpenCLIP. Giải thích cách quy mặt nạ về lưới patch 16 × 16, lấy trung bình có mặt nạ của các token và tạo một vector 1.024 chiều cho mỗi vùng. Phần chọn và gán trọng số các vector vùng thuộc mô-đun IVRS ở chương Phương pháp.
+        Mã dự án: segment/pipeline.py, segment/extract_seg_feature_cirr.py, segment/extract_seg_feature_fiq.py.
+
+2.4. Suy luận đa phương thức và kết hợp đặc trưng
+    Kiến trúc Qwen2.5-VL và phân tích những gì cần giữ, cần bỏ hoặc thay đổi, cùng mô tả ảnh đích dự kiến. Giới thiệu nguyên lý kết hợp các đặc trưng ảnh–văn bản.
+
+2.5. Các phương pháp liên quan
+    Đối chiếu các hướng truy hồi ảnh kết hợp theo cách biểu diễn truy vấn và khai thác thông tin vùng.
+
+2.6. Bộ dữ liệu và thước đo đánh giá
+    Giới thiệu FashionIQ, CIRR và Recall@K nếu bố cục chung đặt nội dung này ở chương Cơ sở lý thuyết.

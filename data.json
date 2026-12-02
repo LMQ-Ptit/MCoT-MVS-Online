@@ -1,0 +1,105 @@
+{
+  "dataset": "FashionIQ",
+  "split": "validation",
+  "queries": [
+    {
+      "query_id": "dress-val-0001",
+      "category": "dress",
+      "candidate": "B005X4PL1G",
+      "target": "B0084Y8XIU",
+      "captions": [
+        "is shiny and silver with shorter sleeves",
+        "fit and flare"
+      ],
+      "query_text": "is shiny and silver with shorter sleeves. fit and flare."
+    },
+    {
+      "query_id": "dress-val-0008",
+      "category": "dress",
+      "candidate": "B00896JPTE",
+      "target": "B004P7TNIY",
+      "captions": [
+        "is longer and less casual and sleeveless",
+        "is a sleeveless black dress"
+      ],
+      "query_text": "is longer and less casual and sleeveless. is a sleeveless black dress."
+    },
+    {
+      "query_id": "dress-val-0013",
+      "category": "dress",
+      "candidate": "B00DH06JSW",
+      "target": "B00C0X5FG4",
+      "captions": [
+        "is white with black polka dots",
+        "is not see through"
+      ],
+      "query_text": "is white with black polka dots. is not see through."
+    },
+    {
+      "query_id": "shirt-val-0001",
+      "category": "shirt",
+      "candidate": "B00CZ7QJUG",
+      "target": "B005AD7WZI",
+      "captions": [
+        "is solid white",
+        "is a lighter color"
+      ],
+      "query_text": "is solid white. is a lighter color."
+    },
+    {
+      "query_id": "shirt-val-0002",
+      "category": "shirt",
+      "candidate": "B0083I6W08",
+      "target": "B00BPD4N5E",
+      "captions": [
+        "is green with a four leaf clover",
+        "is green and has no text"
+      ],
+      "query_text": "is green with a four leaf clover. is green and has no text."
+    },
+    {
+      "query_id": "shirt-val-0015",
+      "category": "shirt",
+      "candidate": "B003WESSNM",
+      "target": "B008LK6OUQ",
+      "captions": [
+        " red and grey stripes",
+        "has longer sleeves and is a full button up"
+      ],
+      "query_text": "red and grey stripes. has longer sleeves and is a full button up."
+    },
+    {
+      "query_id": "toptee-val-0003",
+      "category": "toptee",
+      "candidate": "B00BM27KWQ",
+      "target": "B007TGJOMS",
+      "captions": [
+        "is yellow with fringe",
+        "is yellow with shorter sleeves"
+      ],
+      "query_text": "is yellow with fringe. is yellow with shorter sleeves."
+    },
+    {
+      "query_id": "toptee-val-0005",
+      "category": "toptee",
+      "candidate": "B00B02GQ1E",
+      "target": "B00BB1UAMU",
+      "captions": [
+        "has longer lace sleeves in white",
+        "Is longer sleeved"
+      ],
+      "query_text": "has longer lace sleeves in white. Is longer sleeved."
+    },
+    {
+      "query_id": "toptee-val-0009",
+      "category": "toptee",
+      "candidate": "B00ADM33S6",
+      "target": "B004045DEA",
+      "captions": [
+        "has a black color and no v-neck",
+        "is darker and has a higher neckline"
+      ],
+      "query_text": "has a black color and no v-neck. is darker and has a higher neckline."
+    }
+  ]
+}

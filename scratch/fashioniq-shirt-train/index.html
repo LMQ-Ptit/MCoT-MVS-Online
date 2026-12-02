@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FashionIQ · shirt.train</title>
+<style>
+:root { color-scheme: light; font: 17px/1.5 system-ui, sans-serif; color: #132c24; background: #f1f4f2; }
+main { max-width: 1280px; margin: auto; padding: 2rem 1rem; }
+h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.5rem); }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1rem 0; }
+button, input { box-sizing: border-box; font: inherit; padding: .3rem .55rem; border-radius: .4rem; border: 1px solid #6e887b; background: white; color: inherit; }
+button:enabled { cursor: pointer; }
+button:disabled { opacity: .45; }
+input { width: 5.2rem; }
+#gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 530px), 1fr)); gap: 1.1rem; }
+img { display: block; width: 100%; height: auto; border: 1px solid #c6d6cd; border-radius: .55rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>FashionIQ · shirt.train</h1>
+<p>5.988 bộ ba gồm ảnh đầu vào, câu query theo cách ghép caption của dự án và ảnh đích. Bấm vào ảnh để xem kích thước đầy đủ.</p>
+<nav aria-label="Chuyển trang">
+<button id="prev" type="button">Trang trước</button>
+<label>Trang <input id="page" type="number" min="1" step="1" value="1"></label>
+<button id="next" type="button">Trang sau</button>
+<span id="position" aria-live="polite"></span>
+</nav>
+<section id="gallery" aria-label="Bộ ảnh khảo sát"></section>
+</main>
+<script>
+const total = 5988;
+const pageSize = 24;
+const maxPage = Math.ceil(total / pageSize);
+const input = document.querySelector('#page');
+const previous = document.querySelector('#prev');
+const next = document.querySelector('#next');
+const gallery = document.querySelector('#gallery');
+input.max = maxPage;
+
+function showPage(value) {
+  const page = Math.max(1, Math.min(maxPage, Math.trunc(Number(value)) || 1));
+  const first = 1 + (page - 1) * pageSize;
+  const last = Math.min(total, first + pageSize - 1);
+  input.value = page;
+  previous.disabled = page === 1;
+  next.disabled = page === maxPage;
+  document.querySelector('#position').textContent = 'Trang ' + page + '/' + maxPage + ' · Mẫu ' + first + '–' + last;
+  const items = document.createDocumentFragment();
+  for (let index = first; index <= last; index++) {
+    const link = document.createElement('a');
+    link.href = 'images/' + String(index).padStart(5, '0') + '.jpg';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    const image = document.createElement('img');
+    image.src = link.href;
+    image.alt = 'Bộ ba FashionIQ shirt.train số ' + index;
+    image.loading = 'lazy';
+    image.width = 1100;
+    image.height = 400;
+    link.append(image);
+    items.append(link);
+  }
+  gallery.replaceChildren(items);
+}
+previous.addEventListener('click', () => showPage(Number(input.value) - 1));
+next.addEventListener('click', () => showPage(Number(input.value) + 1));
+input.addEventListener('change', () => showPage(input.value));
+showPage(1);
+</script>
+</body>
+</html>

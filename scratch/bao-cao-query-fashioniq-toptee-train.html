@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khảo sát cấu trúc query FashionIQ toptee.train</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #142c25; background: #f1f4f2; }
+    body { margin: 0; }
+    main { max-width: 880px; margin: auto; padding: 2.5rem clamp(1rem, 5vw, 3rem); line-height: 1.62; }
+    header { border-bottom: 2px solid #b7c9bd; padding-bottom: 1rem; }
+    h1 { font-size: clamp(1.9rem, 6vw, 2.8rem); line-height: 1.15; margin: .35rem 0 .7rem; }
+    h2 { line-height: 1.25; margin-top: 2rem; }
+    aside { background: #e1ebe5; border-left: 4px solid #3d725b; padding: .75rem 1rem; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { text-align: left; border-bottom: 1px solid #d8e1da; padding: .55rem .7rem; }
+    thead th { background: #e1ebe5; }
+    .number { text-align: right; }
+    .counts th:not(:first-child), .counts td { text-align: right; font-variant-numeric: tabular-nums; }
+    code { overflow-wrap: anywhere; background: #e7eee9; padding: .05rem .2rem; border-radius: .2rem; }
+    a { color: #18563f; text-underline-offset: .15em; }
+    figure { margin: 1.1rem 0; }
+    figure img { display: block; max-width: 100%; height: auto; border-radius: .5rem; }
+    figcaption { font-size: .9rem; margin-top: .45rem; }
+    .table-scroll { overflow-x: auto; }
+    @media print { :root { background: white; } main { max-width: none; padding: 0; } figure, tr { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Khảo sát cấu trúc query trong FashionIQ <code>toptee.train</code></h1>
+    <p>Phân tích mô tả trên toàn bộ 6.027 bộ ba của split huấn luyện Toptee.</p>
+  </header>
+
+  <h2>1. Phạm vi và cách tính</h2>
+  <p>Mỗi dòng trong dữ liệu gồm <code>candidate</code> (ID ảnh đầu vào), <code>target</code> (ID ảnh đích) và đúng hai mục trong <code>captions</code>. Trong 12.054 mục của 6.027 dòng, có 12 mục rỗng và 12.042 caption có văn bản. Đã đối chiếu thứ tự cặp ảnh và caption giữa tệp gốc và tệp <code>cap_llm.toptee.train.json</code> mà loader sử dụng. <a href="../data/fiq/fashionIQ_dataset/captions/cap.toptee.train.json">Caption gốc [D1]</a> · <a href="../data/fiq/llm_data/cap_llm.toptee.train.json">Dữ liệu loader [D2]</a></p>
+  <p>Để đếm từ mở đầu, lấy phần tử đầu tiên sau khi tách mỗi caption gốc theo khoảng trắng và chuyển về chữ thường. Để tính độ dài query, tái hiện <code>correct_text()</code> và <code>concat_text()</code> của dự án. Mỗi caption được chuyển về chữ thường, thay dấu câu ASCII bằng khoảng trắng, áp dụng từ điển sửa từ, rồi ghép theo mẫu <code>caption_1 and caption_2</code>. Số từ của query được tính sau bước ghép và bao gồm từ <code>and</code> được chèn. <a href="../src/data_utils.py#L259">Mã xử lý [D3]</a> · <a href="../data/fiq/fashionIQ_dataset/correction_dict_toptee.json">Từ điển Toptee [D4]</a></p>
+
+  <h2>2. Kết quả định lượng</h2>
+  <aside>Query sau khi ghép dài <strong>12 từ ở trung vị</strong>, trung bình 12,1 từ, từ 3 đến 27 từ. Một nửa ở giữa phân bố nằm trong khoảng 10–14 từ (P25–P75). Hai từ mở đầu <code>is</code> và <code>has</code> chiếm tổng cộng <strong>80,8%</strong> caption gốc. [D1, D3, D4]</aside>
+  <div class="table-scroll"><table class="counts">
+    <caption>Từ mở đầu trên 12.042 caption gốc có văn bản [D1]</caption>
+    <thead><tr><th scope="col">Từ đầu</th><th scope="col">Số caption</th><th scope="col">Tỷ lệ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">is</th><td>6.911</td><td>57,4%</td></tr>
+      <tr><th scope="row">has</th><td>2.824</td><td>23,5%</td></tr>
+      <tr><th scope="row">the</th><td>836</td><td>6,9%</td></tr>
+      <tr><th scope="row">it</th><td>258</td><td>2,1%</td></tr>
+      <tr><th scope="row">black</th><td>73</td><td>0,6%</td></tr>
+      <tr><th scope="row">từ khác</th><td>1.140</td><td>9,5%</td></tr>
+    </tbody>
+  </table></div>
+  <p>Có <strong>45/6.027 mẫu (0,7%)</strong> mà hai caption trùng từng từ sau chuẩn hóa. Chỉ số này đo trùng văn bản. Các cặp khác chữ nhưng gần nghĩa, như <em>is shorter sleeved and darker in color</em> và <em>is darker and has shorter sleeves</em>, nằm ngoài số đếm đó. <a href="fashioniq-toptee-train/images/00020.jpg">Xem mẫu 20</a>. [D1, D3, D4]</p>
+
+  <h2>3. Cấu trúc và ý nghĩa của query</h2>
+  <p>Caption thường lược chủ ngữ. Có thể đọc <em>is darker</em> thành “chiếc áo đích tối màu hơn chiếc áo trong ảnh đầu vào”. Một caption có thể chứa nhiều thuộc tính và nhiều từ <code>and</code>. Hai caption cùng nhắm đến một ảnh đích, nên có thể bổ sung, nhắc lại hoặc diễn đạt một chi tiết ở mức cụ thể khác nhau. [D1]</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Cấu trúc</th><th scope="col">Ví dụ từ dữ liệu</th><th scope="col">Cách đọc</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>is</code> + thuộc tính</th><td><a href="fashioniq-toptee-train/images/00034.jpg">is darker</a></td><td>Thuộc tính tương đối, cần ảnh đầu vào làm mốc.</td></tr>
+      <tr><th scope="row"><code>has</code> + chi tiết</th><td><a href="fashioniq-toptee-train/images/00005.jpg">has shorter sleeves</a></td><td>Kiểu tay được mô tả so với áo đầu vào.</td></tr>
+      <tr><th scope="row">Chi tiết đồ họa</th><td><a href="fashioniq-toptee-train/images/00017.jpg">has a white and black graphic detail</a></td><td>Mô tả chi tiết in và màu của chi tiết đó.</td></tr>
+      <tr><th scope="row"><code>no</code> + chi tiết</th><td><a href="fashioniq-toptee-train/images/00013.jpg">has no collar</a></td><td>Đặc điểm vắng mặt trên áo đích.</td></tr>
+      <tr><th scope="row">Cụm từ hoặc một từ</th><td><a href="fashioniq-toptee-train/images/00001.jpg">pink</a></td><td>Caption có thể chỉ nêu màu, với ảnh đầu vào làm ngữ cảnh.</td></tr>
+      <tr><th scope="row">Caption trống</th><td><a href="fashioniq-toptee-train/images/00699.jpg">and has bigger image</a></td><td>Code vẫn chèn <code>and</code> khi caption đầu rỗng.</td></tr>
+      <tr><th scope="row">Hai caption trùng nhau</th><td><a href="fashioniq-toptee-train/images/00038.jpg">is pink</a> xuất hiện hai lần</td><td>Query đã ghép có thể lặp lại cùng một thuộc tính.</td></tr>
+    </tbody>
+  </table></div>
+  <figure>
+    <a href="fashioniq-toptee-train/images/00001.jpg"><img src="fashioniq-toptee-train/images/00001.jpg" width="1100" height="400" loading="lazy" alt="Mẫu 1. Ảnh đầu vào là áo đen có tay. Query mô tả áo hồng nhạt không tay. Ảnh đích là áo hồng nhạt không tay."></a>
+    <figcaption>Mẫu 1 trong tệp gốc. Ảnh đầu vào B000FLD4AC, hai caption đã ghép và ảnh đích B005LUQ0FI. <a href="fashioniq-toptee-train/index.html">Duyệt toàn bộ 6.027 mẫu [D5]</a></figcaption>
+  </figure>
+
+  <h2>4. Ý nghĩa khi khảo sát pipeline</h2>
+  <p>Khi đánh giá cách Qwen tách thuộc tính cho CIR, bộ ví dụ có thể bao gồm mô tả màu bằng một từ, so sánh độ dài tay, chi tiết in trên áo và dấu hiệu phủ định. Việc đọc cùng ảnh đầu vào giúp xác định mốc so sánh của các từ như <em>darker</em> và <em>shorter</em>. Với query chứa ý lặp, có thể kiểm tra liệu Qwen có gộp ý mà vẫn giữ đủ các thay đổi được mô tả hay không. Đây là các tình huống kiểm tra rút ra từ ví dụ, chưa có số đo độ chính xác hoặc Recall@K trong báo cáo này. [D1, D5]</p>
+  <p>Phạm vi kết quả giới hạn ở <code>toptee.train</code> trong workspace. Thống kê từ mở đầu mô tả bề mặt câu, còn các ví dụ ngữ nghĩa dùng để minh họa. Báo cáo chưa gán nhãn ngữ nghĩa trên toàn bộ tập.</p>
+
+  <h2>Nguồn và phương pháp trình bày</h2>
+  <ul>
+    <li>[D1] <a href="../data/fiq/fashionIQ_dataset/captions/cap.toptee.train.json">Caption FashionIQ <code>toptee.train</code></a>.</li>
+    <li>[D2] <a href="../data/fiq/llm_data/cap_llm.toptee.train.json">Tệp triplet Toptee mà loader sử dụng</a>.</li>
+    <li>[D3] <a href="../src/data_utils.py#L259"><code>correct_text()</code> và <code>concat_text()</code></a>.</li>
+    <li>[D4] <a href="../data/fiq/fashionIQ_dataset/correction_dict_toptee.json">Từ điển sửa từ của Toptee</a>.</li>
+    <li>[D5] <a href="fashioniq-toptee-train/index.html">Bộ ảnh khảo sát tạo từ ảnh và caption trong workspace</a>.</li>
+    <li>Hướng dẫn trình bày được tham khảo từ Kassis, T., Agarwal, V., He, Y., Patel, D. và Brueckner, A. M. (2026). <a href="https://arxiv.org/abs/2609.00065"><em>Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents</em></a>.</li>
+  </ul>
+</main>
+</body>
+</html>
