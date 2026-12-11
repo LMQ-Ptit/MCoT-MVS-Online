@@ -8,28 +8,46 @@
 
 </div>
 
-## Chạy trên Linux với một GPU
+## Chạy trên RunPod với một GPU
 
-Nhánh `quylm_server_gpu` chạy Qwen2.5-VL-3B GPTQ Int4, RAM++, Grounding DINO, SAM 2.1, OpenCLIP và CIR trên cùng thiết bị `cuda:0`. vLLM phục vụ Qwen qua cổng nội bộ 8001. FastAPI nạp các mô hình thị giác một lần và phục vụ cổng 8000. Gallery Toptee nằm trong RAM và được xếp hạng bằng CPU. Backend có thể gửi nhiều cặp ảnh–văn bản trong một request.
+Nhánh `quylm_server_gpu` chạy Qwen2.5-VL-3B GPTQ Int4, RAM++, Grounding DINO, SAM 2.1, OpenCLIP và CIR trên cùng thiết bị `cuda:0`. vLLM phục vụ Qwen qua cổng nội bộ 8001. FastAPI nạp các mô hình thị giác một lần và phục vụ cổng 8000. Gallery của danh mục đang chạy nằm trong RAM và được xếp hạng bằng CPU. Backend có thể gửi nhiều cặp ảnh–văn bản trong một request.
 
-| Công việc trước đây trên Kaggle | Lệnh trên server |
+| Công việc trước đây trên Kaggle | Lệnh trong Pod |
 | --- | --- |
-| `run_kaggle.ipynb` — search đơn và batch | `bash server/run.sh serve` |
+| `run_kaggle.ipynb` — search đơn và batch | `MCOT_CATEGORY=dress bash server/run.sh serve` |
 | `run_validate_kaggle.ipynb` — Recall@10/50 | `bash server/run.sh validate dress shirt toptee` |
 | `benchmark_pipeline_batch_kaggle.ipynb` — toàn pipeline và bảng 4.6–4.8 | `bash server/run.sh bench-pipeline` |
 | `benchmark_qwen_kaggle.ipynb` — so sánh 8 cấu hình Qwen | `bash server/run.sh bench-qwen` |
 
-### 1. Dựng máy và cài môi trường
+### 1. Kết nối Pod và cài môi trường
 
-#### RunPod Pod
+Từ PowerShell trên Windows, chạy lệnh trong **RunPod → Pods → Connect → SSH over exposed TCP**. Nếu đã lưu host `runpod` trong SSH config, dùng lệnh dưới đây. Sau khi đăng nhập, chạy các lệnh Bash ở phần tiếp theo trong terminal của Pod. [Hướng dẫn SSH của RunPod](https://www.runpod.io/blog/how-to-connect-to-your-pod-with-ssh-and-move-files-with-scp-and-filezilla)
 
-Mở terminal của Pod từ tab **Connect**. Kiểm tra GPU, driver và dung lượng của volume. Ví dụ bên dưới dùng điểm gắn volume mặc định `/workspace`. Đặt repo, dataset, kết quả và Hugging Face cache trên volume để dùng lại khi khởi động lại Pod. [Tùy chọn lưu trữ của RunPod](https://docs.runpod.io/pods/storage/types)
+```powershell
+ssh runpod
+```
+
+#### Kiểm tra thư mục và ổ đĩa trên Pod
+
+Nếu prompt kết thúc bằng `:/#`, bạn đang ở thư mục gốc `/`. Dùng `pwd` để xem thư mục hiện tại và `cd /workspace` để vào thư mục làm việc.
 
 ```bash
-nvidia-smi
+pwd
+ls -la /workspace
+df -h / /workspace
+findmnt -T /workspace -o TARGET,SOURCE,FSTYPE
+nvidia-smi --query-gpu=index,name,driver_version,memory.total,compute_cap --format=csv
 uname -m
 python3 --version
-df -h /workspace
+```
+
+Đọc cột `Avail` của dòng tương ứng với `/workspace`. Nếu `findmnt` trả về `TARGET /` và `FSTYPE overlay`, thì `/workspace` đang dùng chung ổ container với `/`. Ví dụ, với overlay 50 GiB, repo, môi trường Python, dữ liệu và cache sẽ cùng dùng phần dung lượng đó. Các dòng mount riêng của `/usr/bin/nvidia-smi` và `/etc/hosts` chỉ mô tả filesystem chứa phần được gắn vào những đường dẫn đó. Dùng kết quả kiểm tra ngay tại `/workspace` để quyết định dung lượng tải.
+
+Nếu cần giữ dữ liệu qua lần dừng hoặc khởi động lại Pod, dùng Volume Disk hoặc Network Volume gắn tại `/workspace` và xác nhận lại bằng hai lệnh kiểm tra ổ đĩa ở trên. Chừa chỗ cho cả gói tải về lẫn dữ liệu đang giải nén, bên cạnh các môi trường Python và cache mô hình. [Tùy chọn lưu trữ của RunPod](https://docs.runpod.io/pods/storage/types)
+
+Các bước dưới đây dùng `/workspace` làm thư mục làm việc.
+
+```bash
 cd /workspace
 export MCOT_DATA_DIR=/workspace/mcot-data
 export MCOT_RESULTS_DIR=/workspace/mcot-results
@@ -40,37 +58,55 @@ Trên image Ubuntu/Debian, nếu thiếu công cụ hệ thống, chạy các l�
 
 ```bash
 apt-get update
-apt-get install -y git curl jq unzip openssl build-essential libgl1 libglib2.0-0
+apt-get install -y git curl jq unzip openssl build-essential python3 libgl1 libglib2.0-0
 ```
 
-Clone mã nguồn từ `/workspace`.
+Clone mã nguồn từ `/workspace` trong lần đầu. Nếu repo đã có, chỉ cần chuyển thẳng vào thư mục `/workspace/MCoT-MVS-Online`.
 
 ```bash
+cd /workspace
 git clone --branch quylm_server_gpu https://github.com/LMQ-Ptit/MCoT-MVS-Online.git
 cd MCoT-MVS-Online
 ```
+
+#### Cài và đăng nhập Codex CLI trong Pod
+
+Chạy trình cài chính thức ngay trong phiên SSH. [Hướng dẫn cài Codex CLI](https://learn.chatgpt.com/docs/codex/cli)
+
+```bash
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+codex --version
+```
+
+Bật **Device code login** trong phần bảo mật của tài khoản ChatGPT. Sau đó chạy lệnh đăng nhập trên Pod. Mở URL mà Codex in ra bằng trình duyệt trên máy Windows, đăng nhập và nhập mã một lần hiển thị trong terminal. [Đăng nhập Codex trên máy chủ SSH](https://learn.chatgpt.com/docs/auth)
+
+```bash
+codex login --device-auth
+codex login status
+```
+
+Mở Codex từ thư mục repo để làm việc trực tiếp trên Pod.
+
+```bash
+cd /workspace/MCoT-MVS-Online
+codex
+```
+
+Nếu terminal SSH mới báo `codex: command not found`, chạy lại dòng `export PATH="$HOME/.local/bin:$PATH"`.
+
+#### Cài môi trường cho pipeline
 
 Script cài đặt dùng Python 3.10 có sẵn hoặc dùng `uv` để tạo môi trường Python 3.10. Nếu template chỉ có Python 3.11/3.12 và thiếu `uv`, cài `uv` rồi chạy setup. [Hướng dẫn cài uv](https://docs.astral.sh/uv/getting-started/installation/)
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
-bash server/setup.sh service
 ```
 
-Image cần chạy trên Linux x86_64 và nhận một GPU NVIDIA được hỗ trợ bởi các wheel bên dưới. Nếu `nvidia-smi` hiện GPU Blackwell, chẳng hạn RTX 5090 hoặc RTX PRO 6000 Blackwell, stack service hiện tại cần được nâng cấp sang bộ PyTorch/vLLM tương thích Blackwell. [PyTorch về hỗ trợ Blackwell](https://pytorch.org/blog/pytorch-2-7/)
-
-#### AWS EC2
-
-Chọn EC2 **x86_64**, một GPU NVIDIA 32–48 GB thuộc kiến trúc hỗ trợ các wheel bên dưới. Một cấu hình mục tiêu là **một L40S 48 GB**. V100 32 GB có compute capability 7.0, thấp hơn mức 7.5 của cấu hình GPTQ này. Chọn **Deep Learning Base OSS Nvidia Driver GPU AMI (Ubuntu 22.04)** để có driver ngay khi khởi động. Cho phép SSH từ máy của bạn trong security group. Đặt dữ liệu, model cache và kết quả trên EBS đủ chỗ cho cả file nén lẫn dữ liệu giải nén. [Hướng dẫn AMI chính thức của AWS](https://docs.aws.amazon.com/dlami/latest/devguide/aws-deep-learning-x86-base-gpu-ami-ubuntu-22-04.html)
+Image cần chạy trên Linux x86_64 và nhận một GPU NVIDIA tương thích với hai môi trường bên dưới. Cấu hình mục tiêu là một GPU như L40S 48 GB. Nếu `nvidia-smi` hiện GPU Blackwell, chẳng hạn RTX 5090 hoặc RTX PRO 6000 Blackwell, stack service hiện tại cần được nâng cấp sang bộ PyTorch/vLLM tương thích Blackwell. [PyTorch về hỗ trợ Blackwell](https://pytorch.org/blog/pytorch-2-7/)
 
 ```bash
-nvidia-smi --query-gpu=index,name,driver_version,memory.total,compute_cap --format=csv
-df -h
-sudo apt-get update
-sudo apt-get install -y git curl jq unzip python3.10-venv python3.10-dev build-essential libgl1 libglib2.0-0
-git clone --branch quylm_server_gpu https://github.com/LMQ-Ptit/MCoT-MVS-Online.git
-cd MCoT-MVS-Online
 bash server/setup.sh service
 ```
 
@@ -80,33 +116,26 @@ Chạy các lệnh tiếp theo từ thư mục gốc repo. Backend dùng PyTorch
 
 ### 2. Tải dữ liệu
 
-Dùng tài khoản Kaggle có quyền đọc ba dataset. Ví dụ dưới đây dùng Kaggle CLI 1.7 và API token dạng `kaggle.json` đặt tại `~/.kaggle/kaggle.json` với quyền `chmod 600`. Bạn cũng có thể chép nguyên các thư mục từ EBS/S3 vào đúng vị trí.
+Script dùng KaggleHub để tải các dataset công khai trực tiếp và tạo một môi trường Python 3.11 riêng cho công cụ tải. Nếu máy chưa có Python 3.11 kèm `venv`, script dùng `uv` để cài. Bạn chỉ cần đăng nhập Kaggle nếu chính Kaggle yêu cầu chấp nhận điều khoản của dataset hoặc nếu dataset chuyển sang chế độ riêng tư. [Quy tắc xác thực của KaggleHub](https://github.com/Kaggle/kagglehub#authenticate)
 
 ```bash
-export MCOT_DATA_DIR="${MCOT_DATA_DIR:-$HOME/mcot-data}"
-export MCOT_RESULTS_DIR="${MCOT_RESULTS_DIR:-$HOME/mcot-results}"
-mkdir -p "$MCOT_DATA_DIR" "$MCOT_RESULTS_DIR"
-if command -v uv >/dev/null; then
-    uv venv --python 3.10 --seed .venvs/data
-else
-    python3.10 -m venv .venvs/data
-fi
-.venvs/data/bin/pip install kaggle==1.7.4.5
-for dataset in thichuy/fashion-iq-images thichuy/mcot-mvs-weights-full b22dckh099lngminhqu/mcot-vectors-toptee; do
-    .venvs/data/bin/kaggle datasets download -d "$dataset" --unzip -p "$MCOT_DATA_DIR/${dataset##*/}" || break
-done
+export MCOT_DATA_DIR="${MCOT_DATA_DIR:-/workspace/mcot-data}"
+bash server/setup.sh data
+bash server/setup.sh data --check
 ```
 
-Sau giải nén, bố trí tệp theo cấu trúc sau. Service cần ba checkpoint và gallery. Ảnh FashionIQ dùng cho ví dụ, benchmark và validation. Các tệp caption, split và thông tin suy luận đã nằm trong repo.
+Mặc định, script tải `thichuy/mcot-mvs-weights-full`, `thichuy/mcot-vectors` và `thichuy/fashion-iq-images`. Script đưa các tệp cần dùng về cấu trúc bên dưới và dùng lại dataset nếu đã tìm đủ tệp yêu cầu. Chế độ `--check` kiểm tra sự hiện diện và kích thước khác 0 của checkpoint, gallery và ảnh tham chiếu/đích trong bộ benchmark Qwen. Nếu dữ liệu đã có trên volume theo đúng cấu trúc, có thể chạy thẳng `--check`.
 
 ```text
-~/mcot-data/
-  fashion-iq-images/B00BM27KWQ.png
+/workspace/mcot-data/
+  fashion-iq-images/B005X4PL1G.png
   mcot-mvs-weights-full/{toptee.pt,dress.pt,shirt.pt}
   mcot-mvs-weights-full/ram_plus_swin_large_14m.pth
   mcot-mvs-weights-full/sam2.1_hiera_large.pt
-  mcot-vectors-toptee/gallery_toptee_vectors.pt
+  mcot-vectors/gallery_dress_vectors.pt
 ```
+
+Ba nguồn này dùng được cho **service Dress**. Chạy `MCOT_CATEGORY=dress bash server/run.sh serve` sau khi nạp khóa của service ở bước 3. Cấu hình service mặc định và benchmark toàn pipeline hiện dùng **Toptee**. Để chuẩn bị gallery Toptee đúng danh mục, chạy `bash server/setup.sh data --toptee`. Lệnh tải thêm `b22dckh099lngminhqu/mcot-vectors-toptee` và đặt `gallery_toptee_vectors.pt` tại `$MCOT_DATA_DIR/mcot-vectors-toptee/`. Có thể dùng `bash server/setup.sh data --check --toptee` để kiểm tra cả gallery này.
 
 ### 3. Khởi động service và gọi từ backend
 
@@ -118,36 +147,36 @@ if [ ! -e "$HOME/.mcot-keys" ]; then
         "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > "$HOME/.mcot-keys")
 fi
 source "$HOME/.mcot-keys"
-bash server/run.sh serve
+MCOT_CATEGORY=dress bash server/run.sh serve
 ```
 
-Sau khi log có `Application startup complete` của FastAPI trên cổng 8000, mở terminal thứ hai trên server và thử query thật. Header `Server-Timing` cho biết thời gian phía AI service theo mili giây.
+Sau khi log có `Application startup complete` của FastAPI trên cổng 8000, mở terminal thứ hai trong Pod và thử hai truy vấn Dress. Header `Server-Timing` cho biết thời gian phía AI service theo mili giây.
 
 ```bash
 source "$HOME/.mcot-keys"
 base=http://127.0.0.1:8000
-img="${MCOT_DATA_DIR:-$HOME/mcot-data}/fashion-iq-images"
+img="${MCOT_DATA_DIR:-/workspace/mcot-data}/fashion-iq-images"
 token=$(curl -fsS -X POST "$base/api/token" -H "X-API-KEY: $MCOT_SEARCH_API_KEY" | jq -er .access_token)
 curl -fsS -D - "$base/api/list" -H "Authorization: Bearer $token" \
-    -F "image=@$img/B00BM27KWQ.png" -F 'text=is yellow with shorter sleeves' -F top_k=5
+    -F "image=@$img/B005X4PL1G.png" -F 'text=is shiny and silver with shorter sleeves. fit and flare.' -F top_k=5
 curl -fsS "$base/api/list/batch" -H "Authorization: Bearer $token" \
-    -F "images=@$img/B00BM27KWQ.png" -F 'texts=is yellow with shorter sleeves' \
-    -F "images=@$img/B00B02GQ1E.png" -F 'texts=has longer lace sleeves in white' \
+    -F "images=@$img/B005X4PL1G.png" -F 'texts=is shiny and silver with shorter sleeves. fit and flare.' \
+    -F "images=@$img/B00896JPTE.png" -F 'texts=is longer and less casual and sleeveless. is a sleeveless black dress.' \
     -F batch_size=2 -F top_k=5 | jq
 ```
 
 Token có hiệu lực một giờ. Gửi tối đa 16 cặp trong một request, trường `images` và `texts` lặp theo cùng thứ tự. `processing_batch_size` trong JSON là kích thước nhóm thực tế sau khi áp dụng giới hạn server. Ví dụ với `MCOT_BATCH_SIZE=2`, một request 6 ảnh và `batch_size=6` được xử lý thành ba nhóm 2. Một Uvicorn worker giữ một bộ trọng số. Dùng Ctrl+C tại terminal chạy service để dừng cả FastAPI và vLLM.
 
-Để backend trên máy khác gọi qua SSH, chạy `ssh -N -L 8000:127.0.0.1:8000 ubuntu@EC2_HOST` trên máy backend rồi gọi `http://127.0.0.1:8000`. Khi triển khai trong VPC, có thể đặt reverse proxy HTTPS trước cổng 8000. Cổng 8001 chỉ lắng nghe trên loopback.
+Nếu đã có host `runpod` trong SSH config, chạy `ssh -N -L 8000:127.0.0.1:8000 runpod` từ máy cần gọi API. Giữ phiên SSH mở và gọi `http://127.0.0.1:8000` từ máy đó.
 
-Trên RunPod, nếu backend gọi qua HTTP proxy của Pod, thêm **8000** vào danh sách HTTP ports và khởi động bằng `MCOT_BIND_HOST=0.0.0.0 bash server/run.sh serve`. Lấy URL HTTPS của cổng 8000 ở tab **Connect**, rồi dùng URL đó cho `/api/token` và `/api/list`. Khi mở terminal mới, đặt lại ba biến đường dẫn `MCOT_DATA_DIR`, `MCOT_RESULTS_DIR` và `HF_HOME` từ bước 1. [Hướng dẫn mở cổng RunPod](https://docs.runpod.io/pods/configuration/expose-ports)
+Nếu backend gọi qua HTTP proxy của Pod, thêm **8000** vào danh sách HTTP ports và khởi động bằng `MCOT_CATEGORY=dress MCOT_BIND_HOST=0.0.0.0 bash server/run.sh serve`. Lấy URL HTTPS của cổng 8000 ở tab **Connect**, rồi dùng URL đó cho `/api/token`, `/api/list` và `/api/list/batch`. Cổng 8001 dành cho vLLM trên loopback. Khi mở terminal mới để chạy script, đặt lại ba biến đường dẫn `MCOT_DATA_DIR`, `MCOT_RESULTS_DIR` và `HF_HOME` từ bước 1. [Hướng dẫn mở cổng RunPod](https://docs.runpod.io/pods/configuration/expose-ports)
 
 ### 4. Đánh giá Recall trên FashionIQ
 
 Validation sử dụng đặc trưng vùng tính sẵn cho **ảnh tham chiếu**, checkpoint theo danh mục và ảnh gốc. Gallery vector Toptee của dịch vụ online phục vụ một mục đích khác. Chuẩn bị đặc trưng một lần từ gói FashionIQ của tác giả.
 
 ```bash
-export MCOT_DATA_DIR="${MCOT_DATA_DIR:-$HOME/mcot-data}"
+export MCOT_DATA_DIR="${MCOT_DATA_DIR:-/workspace/mcot-data}"
 .venvs/backend/bin/gdown 19eBDQEFDpzSEALGSnm6lgSY31MJiYsLz -O "$MCOT_DATA_DIR/regions.zip"
 .venvs/backend/bin/python server/prepare_regions.py "$MCOT_DATA_DIR/regions.zip" dress shirt toptee
 bash server/run.sh validate dress shirt toptee --check-only
@@ -158,9 +187,9 @@ Nếu đã có `$MCOT_DATA_DIR/seg_features_vit-h_patch/<image_id>/seg_feature.p
 
 ### 5. Benchmark pipeline, VRAM và độ trễ
 
-Dừng service trước khi đo. Chạy `bash server/run.sh bench-pipeline` trên GPU trống. Benchmark nạp Qwen riêng cho phép đo một truy vấn, sau đó lần lượt khởi động toàn pipeline cho batch 1, 2, 4 và 6. Mỗi batch có 2 lượt warm-up và 20 lượt đo. Phép đo Qwen riêng có 5 lượt sau warm-up. Trọng số tải về được dùng lại trên đĩa. Các lượt đo tắt prefix cache và cache tiền xử lý đa phương thức. Thời gian khởi động được ghi riêng.
+Dừng service trước khi đo. Chuẩn bị gallery Toptee bằng `bash server/setup.sh data --toptee`, rồi chạy `bash server/run.sh bench-pipeline` trên GPU trống. Benchmark nạp Qwen riêng cho phép đo một truy vấn, sau đó lần lượt khởi động toàn pipeline cho batch 1, 2, 4 và 6. Mỗi batch có 2 lượt warm-up và 20 lượt đo. Phép đo Qwen riêng có 5 lượt sau warm-up. Trọng số tải về được dùng lại trên đĩa. Các lượt đo tắt prefix cache và cache tiền xử lý đa phương thức. Thời gian khởi động được ghi riêng.
 
-Kết quả nằm trong `$MCOT_RESULTS_DIR/pipeline-batch-*` (mặc định dưới `~/mcot-results`). Dùng `table_4_6_qwen_vram.csv`, `table_4_7_stage_timing.csv` và `table_4_8_pipeline_latency.csv` khi `validation_report.json` ghi `status=ok`. CSV từng lượt, telemetry số token, log và mẫu NVML cho phép kiểm tra lượt OOM, timeout hoặc phản hồi chạm giới hạn token. VRAM đỉnh là giá trị cao nhất **quan sát được** khi lấy mẫu. Trong phép đo toàn pipeline, `gpu0_peak_mib` bao gồm cả Qwen, Segment và CIR.
+Kết quả nằm trong `$MCOT_RESULTS_DIR/pipeline-batch-*`, dưới `/workspace/mcot-results` nếu dùng cấu hình ở bước 1. Dùng `table_4_6_qwen_vram.csv`, `table_4_7_stage_timing.csv` và `table_4_8_pipeline_latency.csv` khi `validation_report.json` ghi `status=ok`. CSV từng lượt, telemetry số token, log và mẫu NVML cho phép kiểm tra lượt OOM, timeout hoặc phản hồi chạm giới hạn token. VRAM đỉnh là giá trị cao nhất **quan sát được** khi lấy mẫu. Trong phép đo toàn pipeline, `gpu0_peak_mib` bao gồm cả Qwen, Segment và CIR.
 
 Mặc định launcher đặt ngân sách vLLM khoảng 8 GiB theo tổng VRAM của card, tương ứng khoảng 0,25 trên card 32 GiB hoặc 0,167 trên card 48 GiB. Đây là tham số khởi đầu cho Qwen 3B GPTQ. Bộ nhớ còn lại dành cho backend và phần phát sinh theo batch. Nếu log vLLM báo thiếu KV cache khi khởi động, tăng dần `MCOT_VLLM_GPU_MEMORY_UTILIZATION`. Nếu backend hết VRAM khi xử lý ảnh, giảm batch hoặc giảm ngân sách vLLM sau khi kiểm tra khả năng chứa KV cache. Đo lại với cùng ngân sách trước khi chọn cấu hình triển khai. Ví dụ lệnh chạy sau khi đã kiểm tra trên card thực tế:
 
@@ -179,7 +208,7 @@ MCOT_CASES=3b-gptq bash server/run.sh bench-qwen
 bash server/run.sh bench-qwen
 ```
 
-Chạy riêng trên GPU trống. Mỗi cấu hình dùng một tiến trình, gồm cả 7B FP16 trên một GPU. Worker thực hiện warm-up rồi đo 9 query dùng chung trong `server/queries.json`, mỗi query 5 lượt. Trong thư mục `qwen-benchmark-*`, `qwen_benchmark_results.json` lưu đầu ra thô, JSON đã phân tích và trạng thái của từng model để chấm ngữ nghĩa. Hai CSV lưu số liệu tổng hợp và từng lượt. Các số đo trên EC2 cần được ghi cùng loại GPU, kích thước batch và cấu hình cache khi đối chiếu với Kaggle.
+Chạy riêng trên GPU trống. Mỗi cấu hình dùng một tiến trình, gồm cả 7B FP16 trên một GPU. Worker thực hiện warm-up rồi đo 9 query dùng chung trong `server/queries.json`, mỗi query 5 lượt. Trong thư mục `qwen-benchmark-*`, `qwen_benchmark_results.json` lưu đầu ra thô, JSON đã phân tích và trạng thái của từng model để chấm ngữ nghĩa. Hai CSV lưu số liệu tổng hợp và từng lượt. Khi đối chiếu số đo RunPod với Kaggle, ghi kèm loại GPU, kích thước batch và cấu hình cache của mỗi lượt chạy.
 
 ## Installation (research code)
 

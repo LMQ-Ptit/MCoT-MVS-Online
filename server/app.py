@@ -1,4 +1,4 @@
-"""FastAPI backend for the FashionIQ Toptee gallery on a single NVIDIA GPU."""
+"""FastAPI backend for FashionIQ on a single NVIDIA GPU."""
 
 import hmac
 import json
@@ -166,7 +166,7 @@ async def lifespan(app):
                                               sam_weights=os.environ.get("MCOT_SAM_CHECKPOINT"))
     print("[startup] Loading CIR on GPU 0", flush=True)
     app.state.cir = load_cir(checkpoint_path)
-    print("[startup] Loading Toptee gallery", flush=True)
+    print(f"[startup] Loading gallery {gallery_path.name}", flush=True)
     gallery = torch.load(gallery_path, map_location="cpu")
     app.state.gallery_features = gallery["features"].float()
     app.state.gallery_ids = gallery["ids"]

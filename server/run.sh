@@ -25,10 +25,15 @@ fi
 if [[ "$task" == bench-pipeline ]]; then exec "$backend" -u server/benchmark_pipeline.py; fi
 : "${MCOT_SEARCH_API_KEY:?Export MCOT_SEARCH_API_KEY}" "${MCOT_SEARCH_JWT_SECRET:?Export MCOT_SEARCH_JWT_SECRET}"
 weights="$MCOT_DATA_DIR/mcot-mvs-weights-full"
-export MCOT_CIR_CHECKPOINT="${MCOT_CIR_CHECKPOINT:-$weights/toptee.pt}"
+case "${MCOT_CATEGORY:-toptee}" in
+    dress) gallery="$MCOT_DATA_DIR/mcot-vectors/gallery_dress_vectors.pt"; checkpoint=dress ;;
+    toptee) gallery="$MCOT_DATA_DIR/mcot-vectors-toptee/gallery_toptee_vectors.pt"; checkpoint=toptee ;;
+    *) echo "MCOT_CATEGORY must be dress or toptee." >&2; exit 2 ;;
+esac
+export MCOT_CIR_CHECKPOINT="${MCOT_CIR_CHECKPOINT:-$weights/$checkpoint.pt}"
 export MCOT_SAM_CHECKPOINT="${MCOT_SAM_CHECKPOINT:-$weights/sam2.1_hiera_large.pt}"
 export MCOT_RAM_CHECKPOINT="${MCOT_RAM_CHECKPOINT:-$weights/ram_plus_swin_large_14m.pth}"
-export MCOT_GALLERY_PATH="${MCOT_GALLERY_PATH:-$MCOT_DATA_DIR/mcot-vectors-toptee/gallery_toptee_vectors.pt}"
+export MCOT_GALLERY_PATH="${MCOT_GALLERY_PATH:-$gallery}"
 for path in "$MCOT_CIR_CHECKPOINT" "$MCOT_SAM_CHECKPOINT" "$MCOT_RAM_CHECKPOINT" "$MCOT_GALLERY_PATH"; do
     [[ -s "$path" ]] || { echo "Missing artifact: $path" >&2; exit 1; }
 done

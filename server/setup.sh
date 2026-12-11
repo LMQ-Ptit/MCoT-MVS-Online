@@ -3,20 +3,36 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONNOUSERSITE=1 PYTHONPATH=""
 make_env() {
+    local python_version="${2:-3.10}"
+    local interpreter="python$python_version"
     py="$PWD/.venvs/$1/bin/python"
     if [[ ! -x "$py" ]]; then
-        if command -v python3.10 >/dev/null && python3.10 -c 'import ensurepip' >/dev/null 2>&1; then
-            python3.10 -m venv ".venvs/$1"
+        if command -v "$interpreter" >/dev/null && "$interpreter" -c 'import ensurepip' >/dev/null 2>&1; then
+            "$interpreter" -m venv ".venvs/$1"
         elif command -v uv >/dev/null; then
-            uv venv --python 3.10 --seed ".venvs/$1"
+            uv venv --python "$python_version" --seed ".venvs/$1"
         else
-            echo "Install Python 3.10 with venv support, or install uv to provision Python 3.10." >&2
+            echo "Install Python $python_version with venv support, or install uv to provision it." >&2
             exit 1
         fi
     fi
     "$py" -m pip install "pip==24.3.1" "setuptools<81" wheel
 }
 case "${1:-service}" in
+data)
+    shift
+    for option in "$@"; do
+        if [[ "$option" == --check || "$option" == --help || "$option" == -h ]]; then
+            exec python3 server/setup_data.py "$@"
+        fi
+    done
+    data_python="$PWD/.venvs/data-kagglehub/bin/python"
+    if [[ ! -x "$data_python" ]] || ! "$data_python" -c 'import kagglehub' >/dev/null 2>&1; then
+        make_env data-kagglehub 3.11
+        "$data_python" -m pip install kagglehub==1.0.3
+    fi
+    exec "$data_python" -u server/setup_data.py "$@"
+    ;;
 service)
     make_env backend
     "$py" -m pip install torch==2.3.1 torchvision==0.18.1 --index-url https://download.pytorch.org/whl/cu121
@@ -39,7 +55,7 @@ qwen-bench)
         torch==2.8.0+cu128 torchvision==0.23.0+cu128 torchaudio==2.8.0+cu128 \
         xformers==0.0.32.post1 transformers==4.55.2 bitsandbytes==0.46.1 pandas
     ;;
-*) echo "Usage: bash server/setup.sh [service|qwen-bench]" >&2; exit 2 ;;
+*) echo "Usage: bash server/setup.sh {service|qwen-bench|data [--check] [--toptee]}" >&2; exit 2 ;;
 esac
 "$py" -m pip check
 "$py" -c 'import vllm, torch; print(vllm.__version__, torch.__version__, torch.ones(1, device="cuda"))'
