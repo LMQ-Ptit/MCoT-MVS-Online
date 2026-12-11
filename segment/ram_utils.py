@@ -50,9 +50,7 @@ class RAMModel:
         logits_per_image = logits_per_image.view(bs, -1,des_per_class)
 
         weight_normalized = F.softmax(logits_per_image, dim=2)
-        label_embed_reweight = torch.empty(bs, self.model.num_class, 512).cuda()
-        weight_normalized = F.softmax(logits_per_image, dim=2)
-        label_embed_reweight = torch.empty(bs, self.model.num_class, 512).cuda()
+        label_embed_reweight = weight_normalized.new_empty((bs, self.model.num_class, 512))
         for i in range(bs):
             reshaped_value = self.model.label_embed.view(-1, des_per_class, 512)
             product = weight_normalized[i].unsqueeze(-1) * reshaped_value

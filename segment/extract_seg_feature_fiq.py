@@ -6,7 +6,6 @@ import numpy as np
 from torch.nn import functional as F
 from tqdm import tqdm
 import json
-import torch
 from torch import nn
 
 
@@ -24,14 +23,18 @@ def _expand_token(token, batch_size: int):
 
 
 class Clip(nn.Module):
-    def __init__(self):
+    def __init__(self, visual_only=False):
         super(Clip, self).__init__()
         self.clip, self.preprocess_train, self.preprocess_val = (
             open_clip.create_model_and_transforms(
                 "ViT-H-14", pretrained="laion2b_s32b_b79k"
             )
         )
-        self.tokenizer = open_clip.get_tokenizer("ViT-H-14")
+        if visual_only:
+            self.visual_tower = self.clip.visual
+            del self.clip
+        else:
+            self.tokenizer = open_clip.get_tokenizer("ViT-H-14")
 
     def preprocess_image(self, images):
         if isinstance(images, Image.Image):
@@ -44,7 +47,7 @@ class Clip(nn.Module):
             else:
                 transformed_image = self.preprocess_val(image)
             processed_image.append(transformed_image)
-        processed_image = torch.stack(processed_image).cuda()
+        processed_image = torch.stack(processed_image).to(next(self.parameters()).device)
         return processed_image
 
     def encode_image(self, images):
@@ -60,54 +63,55 @@ class Clip(nn.Module):
         return text_feature
 
     def visual_out(self, x):
-        x = self.clip.visual.conv1(x)  
+        visual = self.visual_tower if hasattr(self, "visual_tower") else self.clip.visual
+        x = visual.conv1(x)
         x = x.reshape(x.shape[0], x.shape[1], -1)  
         x = x.permute(0, 2, 1)  
 
 
         x = torch.cat(
             [
-                _expand_token(self.clip.visual.class_embedding, x.shape[0]).to(x.dtype),
+                _expand_token(visual.class_embedding, x.shape[0]).to(x.dtype),
                 x,
             ],
             dim=1,
         )
   
-        x = x + self.clip.visual.positional_embedding.to(x.dtype)
-        x = self.clip.visual.patch_dropout(x)
-        x = self.clip.visual.ln_pre(x)
-        x = self.clip.visual.transformer(x)
+        x = x + visual.positional_embedding.to(x.dtype)
+        x = visual.patch_dropout(x)
+        x = visual.ln_pre(x)
+        x = visual.transformer(x)
 
-        if self.clip.visual.attn_pool is not None:
-            if self.clip.visual.attn_pool_contrastive is not None:
+        if visual.attn_pool is not None:
+            if visual.attn_pool_contrastive is not None:
              
-                x = self.clip.visual.ln_post(
+                x = visual.ln_post(
                     x
                 )  
-                tokens = self.clip.visual.attn_pool(x)
-                if self.clip.visual.attn_pool_type == "parallel":
-                    pooled = self.clip.visual.attn_pool_contrastive(x)
+                tokens = visual.attn_pool(x)
+                if visual.attn_pool_type == "parallel":
+                    pooled = visual.attn_pool_contrastive(x)
                 else:
                     assert self.attn_pool_type == "cascade"
-                    pooled = self.clip.visual.attn_pool_contrastive(tokens)
+                    pooled = visual.attn_pool_contrastive(tokens)
             else:
                
-                x = self.clip.visual.attn_pool(x)
-                x = self.clip.visual.ln_post(x)
-                pooled, tokens = self.clip.visual._global_pool(x)
+                x = visual.attn_pool(x)
+                x = visual.ln_post(x)
+                pooled, tokens = visual._global_pool(x)
 
-        elif self.clip.visual.final_ln_after_pool:
-            pooled, tokens = self.clip.visual._global_pool(x)
-            pooled = self.clip.visual.ln_post(pooled)
+        elif visual.final_ln_after_pool:
+            pooled, tokens = visual._global_pool(x)
+            pooled = visual.ln_post(pooled)
 
         else:
-            x = self.clip.visual.ln_post(x)
-            pooled, tokens = self.clip.visual._global_pool(x)
-        if self.clip.visual.proj is not None:
-            pooled = pooled @ self.clip.visual.proj
-            tokens = tokens @ self.clip.visual.proj
+            x = visual.ln_post(x)
+            pooled, tokens = visual._global_pool(x)
+        if visual.proj is not None:
+            pooled = pooled @ visual.proj
+            tokens = tokens @ visual.proj
             return pooled, tokens
-        if self.clip.visual.output_tokens:
+        if visual.output_tokens:
             return pooled, tokens
 
         return pooled, x

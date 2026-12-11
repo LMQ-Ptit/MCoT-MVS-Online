@@ -159,15 +159,17 @@ def collate_fn_test(batch):
 
 class FashionIQDataset(Dataset):
     def __init__(
-        self, fiq_base_path: str, split: str, dress_types: List[str], mode: str
+        self, fiq_base_path: str, split: str, dress_types: List[str], mode: str,
+        *, image_dir=None, seg_feature_dir=None, llm_data_dir=None, strict=False,
     ):
         self.mode = mode
         self.dress_types = dress_types
         self.split = split
-        self.seg_feature_dir='../data/fiq/segment/seg_features_vit-h_patch'
+        self.seg_feature_dir = seg_feature_dir or '../data/fiq/segment/seg_features_vit-h_patch'
+        self.strict = strict
         
         self.base_path = fiq_base_path
-        self.image_base_path = os.path.join(fiq_base_path,'resized_image')
+        self.image_base_path = image_dir or os.path.join(fiq_base_path, 'resized_image')
         if mode not in ["relative", "classic"]:
             raise ValueError("mode should be in ['relative', 'classic']")
         if split not in ["test", "train", "val"]:
@@ -176,7 +178,7 @@ class FashionIQDataset(Dataset):
             if dress_type not in ["dress", "shirt", "toptee"]:
                 raise ValueError("dress_type should be in ['dress', 'shirt', 'toptee']")
 
-        self.triplets_dir = "../data/fiq/llm_data"
+        self.triplets_dir = llm_data_dir or "../data/fiq/llm_data"
         
         self.triplets: List[dict] = []
         self.target_keywords = {}
@@ -246,6 +248,8 @@ class FashionIQDataset(Dataset):
             else:
                 raise ValueError("mode should be in ['relative', 'classic']")
         except Exception as e:
+            if self.strict:
+                raise RuntimeError(f"FashionIQ {self.split}/{self.mode} sample {index}: {e}") from e
             print(f"Exception: {e}")
 
     def __len__(self):

@@ -16,6 +16,8 @@ def load_segment_pipeline(
     sam_checkpoint_dir: Optional[str] = None,
     load_clip: bool = False,
     workers: int = 1,
+    visual_only: bool = False,
+    sam_weights: Optional[str] = None,
 ) -> MaskGenerator:
     """
     Factory function to initialize and return a complete MaskGenerator pipeline.
@@ -39,14 +41,14 @@ def load_segment_pipeline(
         device=device,
     )
     dino = DINOModel(model_id=dino_model_id, device=device)
-    sam = SAMModel(sam_abs_dir_path=sam_checkpoint_dir, device=device)
+    sam = SAMModel(sam_abs_dir_path=sam_checkpoint_dir, device=device, weights_path=sam_weights)
 
     # 3. Optional OpenCLIP ViT-H-14 for feature extraction
     clip_model = None
     if load_clip:
         print("⏳ Loading OpenCLIP ViT-H-14 for mask feature pooling...")
         from extract_seg_feature_fiq import Clip
-        clip_model = Clip().to(device).eval()
+        clip_model = Clip(visual_only=visual_only).to(device).eval()
 
     print("✅ Segment Pipeline loaded successfully!")
     return MaskGenerator(

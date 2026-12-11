@@ -23,7 +23,8 @@ def compute_fiq_val_metrics(
     relative_val_dataset: FashionIQDataset,
     classic_val_dataset: FashionIQDataset,
     model: CIRModel,
-) -> Tuple[float, float]:
+    *, batch_size: int = 32, num_workers=None,
+) -> Tuple[float, float, float, float]:
     # Generate predictions
     (
         predicted_features,
@@ -32,7 +33,10 @@ def compute_fiq_val_metrics(
         index_names,
         index_features_ori,
         index_names_ori,
-    ) = generate_fiq_val_predictions(relative_val_dataset, classic_val_dataset, model)
+    ) = generate_fiq_val_predictions(
+        relative_val_dataset, classic_val_dataset, model,
+        batch_size=batch_size, num_workers=num_workers,
+    )
 
     print(f"Compute FashionIQ {relative_val_dataset.dress_types} validation metrics")
 
@@ -80,23 +84,25 @@ def generate_fiq_val_predictions(
     relative_val_dataset: FashionIQDataset,
     classic_val_dataset: FashionIQDataset,
     model: CIRModel,
+    *, batch_size: int = 32, num_workers=None,
 ) -> Tuple[torch.tensor, List[str]]:
     print(
         f"Compute FashionIQ {relative_val_dataset.dress_types} validation predictions"
     )
 
+    workers = multiprocessing.cpu_count() if num_workers is None else num_workers
     relative_val_loader = DataLoader(
         dataset=relative_val_dataset,
-        batch_size=32,
-        num_workers=multiprocessing.cpu_count(),
+        batch_size=batch_size,
+        num_workers=workers,
         pin_memory=True,
         collate_fn=collate_fn_val_fiq,
         shuffle=False,
     )
     classic_val_loader = DataLoader(
         dataset=classic_val_dataset,
-        batch_size=32,
-        num_workers=multiprocessing.cpu_count(),
+        batch_size=batch_size,
+        num_workers=workers,
         pin_memory=True,
         collate_fn=collate_fn_classic_fiq,
         shuffle=False,
@@ -161,15 +167,26 @@ def generate_fiq_val_predictions(
     )
 
 
-def fashioniq_val_retrieval(dress_type: str, model: CIRModel, fiq_base_path: str):
+def fashioniq_val_retrieval(
+    dress_type: str, model: CIRModel, fiq_base_path: str,
+    *, image_dir=None, seg_feature_dir=None, llm_data_dir=None, strict=False,
+    batch_size: int = 32, num_workers=None,
+):
     model = model.float().eval()
+    options = dict(
+        image_dir=image_dir, seg_feature_dir=seg_feature_dir,
+        llm_data_dir=llm_data_dir, strict=strict,
+    )
     relative_val_dataset = FashionIQDataset(
-        fiq_base_path, "val", [dress_type], "relative"
+        fiq_base_path, "val", [dress_type], "relative", **options
     )
     classic_val_dataset = FashionIQDataset(
-        fiq_base_path, "val", [dress_type], "classic"
+        fiq_base_path, "val", [dress_type], "classic", **options
     )
-    return compute_fiq_val_metrics(relative_val_dataset, classic_val_dataset, model)
+    return compute_fiq_val_metrics(
+        relative_val_dataset, classic_val_dataset, model,
+        batch_size=batch_size, num_workers=num_workers,
+    )
 
 
 def compute_cirr_val_metrics(

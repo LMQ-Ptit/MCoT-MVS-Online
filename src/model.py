@@ -130,10 +130,10 @@ class IdentityNonlinearBlock(nn.Module):
         return x + self.block(x)
     
 class CIRModel(nn.Module):
-    def __init__(self, model_name="ViT-H-14",loss_weight=10.0):
+    def __init__(self, model_name="ViT-H-14", loss_weight=10.0, *, pretrained="laion2b_s32b_b79k"):
         super(CIRModel, self).__init__()
 
-        self.clip,self.preprocess_train,self.preprocess_val = open_clip.create_model_and_transforms('ViT-H-14', pretrained='laion2b_s32b_b79k')
+        self.clip,self.preprocess_train,self.preprocess_val = open_clip.create_model_and_transforms('ViT-H-14', pretrained=pretrained)
         self.tokenizer = open_clip.get_tokenizer('ViT-H-14')
         self.crossentropy_criterion = nn.CrossEntropyLoss()
         self.tri_combiner_1 = TriCombiner(
@@ -230,11 +230,13 @@ class CIRModel(nn.Module):
         x = self.preprocess_image(reference_image)
         image_feature_cls, patch_feature = self.get_visual(x)
 
+        retained_text_feature = self.encode_text(llm_info_dict["retained"])
+        deleted_text_feature = self.encode_text(llm_info_dict["deleted"])
         retained_attention_map = self.get_attention_map(
-            patch_feature, llm_info_dict["retained"]
+            patch_feature, llm_info_dict["retained"], retained_text_feature
         )
         deleted_attention_map = self.get_attention_map(
-            patch_feature, llm_info_dict["deleted"]
+            patch_feature, llm_info_dict["deleted"], deleted_text_feature
         )  # (B,576)
 
         reference_attention_map = 1-(retained_attention_map - deleted_attention_map) # (B,576)
@@ -245,8 +247,10 @@ class CIRModel(nn.Module):
         )
 
         ## reference seg feature
-        retained_text_feature = self.encode_text(llm_info_dict["retained"])  # (B,D)
-        deleted_text_feature = self.encode_text(llm_info_dict["deleted"])  # (B,D)
+        if self.training:
+            # Preserve the independent text forwards of the training path.
+            retained_text_feature = self.encode_text(llm_info_dict["retained"])
+            deleted_text_feature = self.encode_text(llm_info_dict["deleted"])
         reference_seg_features = []
         for i in range(B):
             n = reference_seg_feature_list[i].shape[0]
@@ -281,8 +285,10 @@ class CIRModel(nn.Module):
         query_feature = self.combiner.combine_features(query_feature_1,query_feature_2)
         return F.normalize(query_feature, dim=-1)
 
-    def get_attention_map(self, dense_image_feature: torch.Tensor, texts: List[str]):
-        text_feature = F.normalize(self.encode_text(texts), dim=-1)
+    def get_attention_map(self, dense_image_feature: torch.Tensor, texts: List[str], text_feature=None):
+        if text_feature is None:
+            text_feature = self.encode_text(texts)
+        text_feature = F.normalize(text_feature, dim=-1)
         dense_image_feature = F.normalize(dense_image_feature, dim=-1)
         attention_map = torch.matmul(
             text_feature.unsqueeze(1), dense_image_feature.transpose(1, 2)

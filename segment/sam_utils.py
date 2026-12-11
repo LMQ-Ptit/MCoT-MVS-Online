@@ -7,12 +7,12 @@ from sam2.sam2_image_predictor import SAM2ImagePredictor
 
 
 class SAMModel:
-    def __init__(self, sam_abs_dir_path, device):
+    def __init__(self, sam_abs_dir_path, device, weights_path=None):
         self.device = device
-        self.sam2_predictor = self.load_sam2_predictor(sam_abs_dir_path)
+        self.sam2_predictor = self.load_sam2_predictor(sam_abs_dir_path, weights_path)
 
-    def load_sam2_predictor(self, sam_abs_dir_path):
-        sam2_checkpoint = os.path.join(sam_abs_dir_path, "sam2.1_hiera_large.pt")
+    def load_sam2_predictor(self, sam_abs_dir_path, weights_path):
+        sam2_checkpoint = weights_path or os.path.join(sam_abs_dir_path, "sam2.1_hiera_large.pt")
         model_cfg = "sam2.1_hiera_l"
         hydra.core.global_hydra.GlobalHydra.instance().clear()
         hydra.initialize_config_dir(config_dir=sam_abs_dir_path)
