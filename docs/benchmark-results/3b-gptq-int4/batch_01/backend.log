@@ -1,0 +1,68 @@
+INFO:     Started server process [31308]
+INFO:     Waiting for application startup.
+[startup] Checking vLLM
+✅ API Client initialized: http://[::1]:8001/v1 (Model: hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4)
+[startup] Loading Segment on GPU 0
+⏳ Loading Segment Pipeline on [cuda:0]...
+The new embeddings will be initialized from a multivariate normal distribution that has old embeddings' mean and covariance. As described in this article: https://nlp.stanford.edu/~johnhew/vocab-expansion.html. To disable this, use `mean_resizing=False`
+--------------
+/workspace/mcot-data/mcot-mvs-weights-full/ram_plus_swin_large_14m.pth
+--------------
+load checkpoint from /workspace/mcot-data/mcot-mvs-weights-full/ram_plus_swin_large_14m.pth
+vit: swin_l
+⏳ Loading OpenCLIP ViT-H-14 for mask feature pooling...
+✅ Segment Pipeline loaded successfully!
+[startup] Loading CIR on GPU 0
+[startup] Loading gallery gallery_toptee_vectors.runtime.pt
+READY: models + gallery loaded (MCoT mode=api, branches=parallel)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:42740 - "POST /api/token HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/c0a54438c3904894b45ca2eee615af07 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/eb2c7c0a3f7a4386beef6a45d7e20b44 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/2b54e642261c4006be02e9f6dfb88f64 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/fa5d902334f94c3cb39a85868182f7c8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/2856e4e5cd4f4258868dcae4a3879388 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/efa57c381e914a4b9ec9151d9c2a6f78 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/c42c3c0845c24cf5a09b3b166c8d3e2b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/447298ae71604282af4e3cb1daecc2c9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/cb6fb458750a4c74b58cf93ac2397902 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/0103978dd01a462d9307ec1cb7b2c773 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/3871f3a9a9a24e6e84f58aed1c4ce2cb HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/a5e17fbcebd5414a967b5f82965dac4d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/c169a22500a14479a609093b540ea633 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/f4efa232493041cc94fc8ae2ca63f4c3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/abf502c0721f4361945fe41d39aaf560 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/588becf13ec343cf86ca8653fac43dc4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/bdd9d1c6585f42559eae4398e5726d81 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/dc1e82c41ac84471acd36c3683465ae9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/2d43ddb050a84d479affce54efe4614a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/967af9e52f3a4b898ac3a5eb287c62dc HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/f54b619eb3864ffe9ca577f8be8f28fe HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "POST /api/list/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /benchmark/trace/59c2548d38c44caaa749d98161761285 HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [31308]

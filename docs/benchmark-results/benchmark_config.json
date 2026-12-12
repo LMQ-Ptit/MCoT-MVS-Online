@@ -1,0 +1,158 @@
+{
+  "schema_version": 2,
+  "repo_commit": "0f763481f8fa147bcaa79d9c885ee7de59d46c39",
+  "backend_sha256": "f948448d2242090c63a3585a0936c861a06339a2e0d161308e627736b1dbe717",
+  "extractor_sha256": "160158f98ed005452705010e40b8e81ce67dde7d463c84d9640863a34ecaec0e",
+  "launcher_sha256": "fea7e34de7179b3bde0465a3ef3e952784e4de54fe49ddc5d8fc83c8da91d745",
+  "backend_versions": {
+    "fastapi": "0.115.14",
+    "torch": "2.3.1+cu121",
+    "openai": "1.93.0",
+    "transformers": "4.49.0"
+  },
+  "vllm_versions": {
+    "fastapi": "0.115.14",
+    "torch": "2.7.0+cu126",
+    "torchvision": "0.22.0+cu126",
+    "vllm": "0.9.2+cu126",
+    "xformers": "0.0.30",
+    "transformers": "4.53.3"
+  },
+  "gpu_info": [
+    {
+      "index": 0,
+      "name": "NVIDIA A40",
+      "uuid": "GPU-6f35c238-1e74-8380-6245-93850c61349a",
+      "total_mib": 46068.0
+    }
+  ],
+  "gpu_uuids": [
+    "GPU-6f35c238-1e74-8380-6245-93850c61349a"
+  ],
+  "driver_version": "595.112.07",
+  "vllm_url": "http://[::1]:8001/v1",
+  "kernel_nvml_package": {
+    "nvidia-ml-py": "13.620.70"
+  },
+  "placement": {
+    "gpu0": "Qwen + Segment + CIR",
+    "qwen_only": "gpu0"
+  },
+  "model_cases": [
+    {
+      "case": "3b-gptq-int4",
+      "model_id": "hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4",
+      "revision": "34db2be711e3345c422e4880e0c4381dcc218606"
+    }
+  ],
+  "checkpoints": {
+    "SAM2": {
+      "path": "/workspace/mcot-data/mcot-mvs-weights-full/sam2.1_hiera_large.pt",
+      "bytes": 898083611
+    },
+    "RAM++": {
+      "path": "/workspace/mcot-data/mcot-mvs-weights-full/ram_plus_swin_large_14m.pth",
+      "bytes": 3010210801
+    },
+    "CIR": {
+      "path": "/workspace/mcot-data/mcot-mvs-weights-full/toptee.pt",
+      "bytes": 4947539267
+    }
+  },
+  "category": "toptee",
+  "query_split": "val",
+  "gallery": {
+    "path": "/workspace/mcot-data/mcot-vectors-toptee/gallery_toptee_vectors.runtime.pt",
+    "bytes": 22116293
+  },
+  "inputs": [
+    {
+      "query_id": "toptee-val-0001",
+      "image": "B008CFZW76.png",
+      "sha256": "236b45d0b6ae95a517d5d296b1eeea481ca2daa6bd8d4f3bccaa5fe2d24a8f25",
+      "text": "is the same. appears to be exactly the same."
+    },
+    {
+      "query_id": "toptee-val-0002",
+      "image": "B0088WRQVS.png",
+      "sha256": "cd2123de2499831eb425e2d1a87e30b24d6be88308f66f8307e4b6e2197b0654",
+      "text": "i taank top. has spaghetti straps."
+    },
+    {
+      "query_id": "toptee-val-0003",
+      "image": "B00BM27KWQ.png",
+      "sha256": "e9257bb66200d45f8bc2cc7a64ef22578c5ce436893ab89d560df1ea471f9293",
+      "text": "is yellow with fringe. is yellow with shorter sleeves."
+    },
+    {
+      "query_id": "toptee-val-0004",
+      "image": "B00H03TS7Q.png",
+      "sha256": "a0be9618364370bd45e989385a6c9ac0f437b88208177acbac19786991de9036",
+      "text": "The shirt is black with the cat in hat. has the Cat in the Hat on it."
+    },
+    {
+      "query_id": "toptee-val-0005",
+      "image": "B00B02GQ1E.png",
+      "sha256": "0085619d3458119b8ba3993cb2f1347b89e26d3d9f3eda5abe2b13c97135fe8c",
+      "text": "has longer lace sleeves in white. Is longer sleeved."
+    },
+    {
+      "query_id": "toptee-val-0006",
+      "image": "B007GO8A00.png",
+      "sha256": "08c9df2107778adb801a763f625bd4d4d6c2e287b4870e210251d4da808be6ad",
+      "text": "is red in color. is red and less revealing."
+    },
+    {
+      "query_id": "toptee-val-0007",
+      "image": "B0081XJQZI.png",
+      "sha256": "d2e11710bf33d14066669669d542a86a5d90197f5eda54aebb7f3aa0e23fd769",
+      "text": "The shirt is white with gray designs. is long sleeved and button up."
+    },
+    {
+      "query_id": "toptee-val-0008",
+      "image": "B00DEJR2EQ.png",
+      "sha256": "5f75ca25e7d7a67343e36f8a0fd918eb8180558ad96523656e5bf65fbf5564b1",
+      "text": "The shirt is purple with ruffles. is purple and long sleeved."
+    }
+  ],
+  "pipeline_query_policy": "first batch_size distinct inputs, fixed across warm-up and trials",
+  "qwen_probe": {
+    "query_id": "toptee-val-0001",
+    "image": "B008CFZW76.png",
+    "text": "is the same. appears to be exactly the same.",
+    "image_sha256": "236b45d0b6ae95a517d5d296b1eeea481ca2daa6bd8d4f3bccaa5fe2d24a8f25",
+    "repeats": 5
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "seed": 0,
+    "max_tokens": 256,
+    "generation_config": "vllm"
+  },
+  "cache": {
+    "prefix": false,
+    "multimodal_preprocessing": false,
+    "weight_download": "reuse pinned Hugging Face snapshot; startup excluded",
+    "compilation": "separate directories per candidate; warm-up excluded"
+  },
+  "vram": {
+    "method": "NVML device bytes; in-window periodic samples",
+    "sample_seconds": 0.02,
+    "sample_layout": "[monotonic_start_s, monotonic_end_s, [[gpu0_used_bytes, gpu0_free_bytes]]]",
+    "minimum_samples_per_window": 2
+  },
+  "batch_sizes": [
+    1,
+    2,
+    4,
+    6,
+    8
+  ],
+  "repeats": 20,
+  "warmup_runs": 2,
+  "top_k": 5,
+  "memory_utilization": 0.2667,
+  "max_model_len": 2048,
+  "min_free_mib": 1024,
+  "max_p95_seconds": null
+}

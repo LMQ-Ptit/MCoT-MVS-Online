@@ -39,25 +39,21 @@ Median theo giây trên các lượt đo hợp lệ của toàn pipeline. Hai nh
 | 6 | 0.000 | 4.592 | 3.797 | 4.631 | 0.312 | 0.001 | 4.987 |
 | 8 | 0.000 | 5.992 | 4.146 | 6.032 | 0.419 | 0.001 | 6.505 |
 
-## Đối chiếu với tệp gốc trên RunPod
+## Tệp gốc của lần đo
 
-Các tệp kết quả gốc nằm trên volume của Pod, trong thư mục dưới đây.
+Mở [thư mục benchmark-results](benchmark-results/) để xem các tệp gốc của lần đo đã xác nhận `ok`.
 
-```text
-/workspace/mcot-results/section-5-20261212-042235-sAlCFm/pipeline-batch-20261212-042239-642174
-```
-
-| Tệp hoặc thư mục trong lần chạy | Nội dung |
+| Tệp hoặc thư mục | Nội dung |
 | --- | --- |
-| `benchmark_config.json` và `validation_report.json` | Cấu hình lần đo và xác nhận đủ số lượt |
-| `table_4_6_qwen_vram.csv` | VRAM Qwen riêng |
-| `table_4_7_stage_timing.csv` | Thời gian từng thành phần |
-| `table_4_8_pipeline_latency.csv` và `pipeline_batch_summary.csv` | Độ trễ tổng, thông lượng và VRAM theo batch |
-| `qwen_only_trials.csv` và `pipeline_batch_trials.csv` | Lượt warm-up và lượt đo |
-| `qwen_query_telemetry.csv` và `vram_samples.jsonl` | Telemetry Qwen và mẫu NVML |
-| `3b-gptq-int4/qwen_only/` và `3b-gptq-int4/batch_*/` | Log tiến trình của từng phép đo |
+| [benchmark_config.json](benchmark-results/benchmark_config.json) và [validation_report.json](benchmark-results/validation_report.json) | Cấu hình lần đo và kiểm tra số lượt hợp lệ |
+| [table_4_6_qwen_vram.csv](benchmark-results/table_4_6_qwen_vram.csv) | VRAM Qwen riêng |
+| [table_4_7_stage_timing.csv](benchmark-results/table_4_7_stage_timing.csv) | Thời gian từng thành phần |
+| [table_4_8_pipeline_latency.csv](benchmark-results/table_4_8_pipeline_latency.csv) và [pipeline_batch_summary.csv](benchmark-results/pipeline_batch_summary.csv) | Độ trễ tổng, thông lượng và VRAM theo batch |
+| [qwen_only_trials.csv](benchmark-results/qwen_only_trials.csv) và [pipeline_batch_trials.csv](benchmark-results/pipeline_batch_trials.csv) | Chi tiết từng lượt warm-up và lượt đo |
+| [qwen_query_telemetry.csv](benchmark-results/qwen_query_telemetry.csv) và [vram_samples.jsonl](benchmark-results/vram_samples.jsonl) | Telemetry Qwen và mẫu NVML gốc |
+| [benchmark.log](benchmark-results/benchmark.log) và [log theo phép đo](benchmark-results/3b-gptq-int4/) | Log điều phối, log backend, log vLLM và chỉ số Prometheus sau warm-up và sau lượt đo |
 
-Log điều phối benchmark nằm ở `/workspace/mcot-results/section-5-20261212-042235-sAlCFm/benchmark.log`. Log kiểm thử HTTPS nằm ở `/workspace/mcot-results/section-3-20261212-050356-8jV0pE/checks.log`.
+Bản trên RunPod nằm trong `/workspace/mcot-results/section-5-20261212-042235-sAlCFm/pipeline-batch-20261212-042239-642174`.
 
 ## Nhận xét
 

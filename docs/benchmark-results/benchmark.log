@@ -1,0 +1,355 @@
+2026-12-12T04:22:35+00:00
+0f763481f8fa147bcaa79d9c885ee7de59d46c39
+ M README.md
+ M server/app.py
+ M server/benchmark_pipeline.py
+ M server/run.sh
+ M server/setup_data.py
+ M server/vllm.sh
+ M src/vllm_extractor.py
+?? server/prepare_toptee_gallery.py
+?? server/run_section_3.sh
+?? server/run_section_4.sh
+?? server/run_section_5.sh
+name, memory.total [MiB], driver_version
+NVIDIA A40, 46068 MiB, 595.112.07
+GPU 0: NVIDIA A40 (46068 MiB, GPU-6f35c238-1e74-8380-6245-93850c61349a)
+SAM2: /workspace/mcot-data/mcot-mvs-weights-full/sam2.1_hiera_large.pt
+RAM++: /workspace/mcot-data/mcot-mvs-weights-full/ram_plus_swin_large_14m.pth
+CIR: /workspace/mcot-data/mcot-mvs-weights-full/toptee.pt
+Gallery: /workspace/mcot-data/mcot-vectors-toptee/gallery_toptee_vectors.runtime.pt
+Qwen riêng: /workspace/mcot-data/fashion-iq-images/B008CFZW76.png
+toptee-val-0001: /workspace/mcot-data/fashion-iq-images/B008CFZW76.png
+toptee-val-0002: /workspace/mcot-data/fashion-iq-images/B0088WRQVS.png
+toptee-val-0003: /workspace/mcot-data/fashion-iq-images/B00BM27KWQ.png
+toptee-val-0004: /workspace/mcot-data/fashion-iq-images/B00H03TS7Q.png
+toptee-val-0005: /workspace/mcot-data/fashion-iq-images/B00B02GQ1E.png
+toptee-val-0006: /workspace/mcot-data/fashion-iq-images/B007GO8A00.png
+toptee-val-0007: /workspace/mcot-data/fashion-iq-images/B0081XJQZI.png
+toptee-val-0008: /workspace/mcot-data/fashion-iq-images/B00DEJR2EQ.png
+Dataset trọng số dùng cho setup: /workspace/mcot-data/mcot-mvs-weights-full
+Kiểm tra CUDA môi trường backend:
+cuda:0 NVIDIA A40 | torch 2.3.1+cu121 | CUDA 12.1
+Kiểm tra CUDA môi trường vLLM:
+cuda:0 NVIDIA A40 | torch 2.7.0+cu126 | CUDA 12.6
+3b-gptq-int4: VRAM Qwen riêng trên truy vấn toptee-val-0001
+  [0s] vllm.log: đang khởi động
+  [30s] vllm.log: đang khởi động
+  [38s] vllm.log: INFO 12-12 04:23:41 [__init__.py:244] Automatically detected platform cuda.
+  [50s] vllm.log: INFO 12-12 04:23:54 [cli_args.py:325] non-default args: {'host': '::1', 'port': 8001, 'model': 'hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4', 'dtype': 'half', 'revision': '34db2be711e3345c422e4880e0c4381dcc218606', 'max_model_len': 2048, 'quantization': 'gptq', 'enforce_eager': True, 'generation_config': 'vllm', 'gpu_memory_utilization': 0.2667, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 262144}, 'disable_mm_preprocessor_cache': True, 'max_num_seqs': 1, 'enable_prompt_tokens_details': True}
+  [80s] vllm.log: INFO 12-12 04:23:54 [cli_args.py:325] non-default args: {'host': '::1', 'port': 8001, 'model': 'hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4', 'dtype': 'half', 'revision': '34db2be711e3345c422e4880e0c4381dcc218606', 'max_model_len': 2048, 'quantization': 'gptq', 'enforce_eager': True, 'generation_config': 'vllm', 'gpu_memory_utilization': 0.2667, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 262144}, 'disable_mm_preprocessor_cache': True, 'max_num_seqs': 1, 'enable_prompt_tokens_details': True}
+  [90s] vllm.log: WARNING 12-12 04:24:35 [config.py:960] gptq quantization is not fully optimized yet. The speed can be slower than non-quantized models.
+  [92s] vllm.log: INFO 12-12 04:24:36 [api_server.py:268] Started engine process with PID 30035
+  [122s] vllm.log: INFO 12-12 04:24:36 [api_server.py:268] Started engine process with PID 30035
+  [127s] vllm.log: INFO 12-12 04:25:11 [__init__.py:244] Automatically detected platform cuda.
+  [139s] vllm.log: INFO 12-12 04:25:23 [cuda.py:295] Using XFormers backend.
+  [141s] vllm.log: INFO 12-12 04:25:25 [model_runner.py:1171] Starting to load model hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4...
+  [143s] vllm.log: Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+  [147s] vllm.log: Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+  [149s] vllm.log: You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+  [157s] vllm.log: INFO 12-12 04:25:41 [executor_base.py:118] Maximum concurrency for 2048 tokens per request: 117.36x
+  [163s] vllm.log: INFO 12-12 04:25:46 [llm_engine.py:428] init engine (profile, create kv cache, warmup model) took 15.71 seconds
+  warmup 1/2: ok 12.776s, VRAM ok
+  warmup 2/2: ok 1.855s, VRAM ok
+  measured 1/5: ok 1.510s, VRAM ok
+  measured 2/5: ok 1.481s, VRAM ok
+  measured 3/5: ok 1.501s, VRAM ok
+  measured 4/5: ok 1.496s, VRAM ok
+  measured 5/5: ok 1.502s, VRAM ok
+3b-gptq-int4: toàn pipeline, batch 1
+  [0s] vllm.log: đang khởi động
+  [30s] vllm.log: đang khởi động
+  [38s] vllm.log: INFO 12-12 04:26:54 [__init__.py:244] Automatically detected platform cuda.
+  [50s] vllm.log: INFO 12-12 04:27:05 [cli_args.py:325] non-default args: {'host': '::1', 'port': 8001, 'model': 'hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4', 'dtype': 'half', 'revision': '34db2be711e3345c422e4880e0c4381dcc218606', 'max_model_len': 2048, 'quantization': 'gptq', 'enforce_eager': True, 'generation_config': 'vllm', 'gpu_memory_utilization': 0.2667, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 262144}, 'disable_mm_preprocessor_cache': True, 'max_num_seqs': 1, 'enable_prompt_tokens_details': True}
+  [80s] vllm.log: INFO 12-12 04:27:05 [cli_args.py:325] non-default args: {'host': '::1', 'port': 8001, 'model': 'hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4', 'dtype': 'half', 'revision': '34db2be711e3345c422e4880e0c4381dcc218606', 'max_model_len': 2048, 'quantization': 'gptq', 'enforce_eager': True, 'generation_config': 'vllm', 'gpu_memory_utilization': 0.2667, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 262144}, 'disable_mm_preprocessor_cache': True, 'max_num_seqs': 1, 'enable_prompt_tokens_details': True}
+  [90s] vllm.log: WARNING 12-12 04:27:46 [config.py:960] gptq quantization is not fully optimized yet. The speed can be slower than non-quantized models.
+  [92s] vllm.log: INFO 12-12 04:27:48 [api_server.py:268] Started engine process with PID 30936
+  [123s] vllm.log: INFO 12-12 04:27:48 [api_server.py:268] Started engine process with PID 30936
+  [127s] vllm.log: INFO 12-12 04:28:22 [__init__.py:244] Automatically detected platform cuda.
+  [137s] vllm.log: INFO 12-12 04:28:32 [llm_engine.py:230] Initializing a V0 LLM engine (v0.9.2) with config: model='hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4', speculative_config=None, tokenizer='hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4', skip_tokenizer_init=False, tokenizer_mode=auto, revision=34db2be711e3345c422e4880e0c4381dcc218606, override_neuron_config={}, tokenizer_revision=34db2be711e3345c422e4880e0c4381dcc218606, trust_remote_code=False, dtype=torch.float16, max_seq_len=2048, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=gptq, enforce_eager=True, kv_cache_dtype=auto,  device_config=cuda, decoding_config=DecodingConfig(backend='xgrammar', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_backend=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=None, served_model_name=hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4, num_scheduler_steps=1, multi_step_stream_outputs=True, enable_prefix_caching=False, chunked_prefill_enabled=False, use_async_output_proc=False, pooler_config=None, compilation_config={"level":0,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":[],"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"use_cudagraph":false,"cudagraph_num_of_warmups":0,"cudagraph_capture_sizes":[],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"max_capture_size":0,"local_cache_dir":null}, use_cached_outputs=True,
+  [139s] vllm.log: INFO 12-12 04:28:34 [model_runner.py:1171] Starting to load model hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4...
+  [141s] vllm.log: Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+  [145s] vllm.log: Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+  [147s] vllm.log: You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+  [153s] vllm.log: INFO 12-12 04:28:48 [executor_base.py:118] Maximum concurrency for 2048 tokens per request: 117.36x
+  [157s] vllm.log: INFO 12-12 04:28:53 [llm_engine.py:428] init engine (profile, create kv cache, warmup model) took 13.21 seconds
+  [159s] vllm.log: INFO 12-12 04:28:55 [launcher.py:37] Route: /metrics, Methods: GET
+  [0s] backend.log: đang khởi động
+  [10s] backend.log: [startup] Checking vLLM
+  [12s] backend.log: ✅ API Client initialized: http://[::1]:8001/v1 (Model: hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4)
+  [14s] backend.log: [startup] Loading Segment on GPU 0
+  [36s] backend.log: ⏳ Loading Segment Pipeline on [cuda:0]...
+  [48s] backend.log: --------------
+  [50s] backend.log: vit: swin_l
+  [58s] backend.log: ⏳ Loading OpenCLIP ViT-H-14 for mask feature pooling...
+  [71s] backend.log: [startup] Loading CIR on GPU 0
+  warmup 1/2: ok 14.257s, VRAM ok
+  warmup 2/2: ok 3.319s, VRAM ok
+  measured 1/20: ok 2.490s, VRAM ok
+  measured 2/20: ok 3.057s, VRAM ok
+  measured 3/20: ok 2.830s, VRAM ok
+  measured 4/20: ok 2.120s, VRAM ok
+  measured 5/20: ok 2.557s, VRAM ok
+  measured 6/20: ok 2.662s, VRAM ok
+  measured 7/20: ok 2.529s, VRAM ok
+  measured 8/20: ok 2.026s, VRAM ok
+  measured 9/20: ok 2.705s, VRAM ok
+  measured 10/20: ok 2.001s, VRAM ok
+  measured 11/20: ok 2.652s, VRAM ok
+  measured 12/20: ok 2.825s, VRAM ok
+  measured 13/20: ok 2.629s, VRAM ok
+  measured 14/20: ok 2.302s, VRAM ok
+  measured 15/20: ok 2.023s, VRAM ok
+  measured 16/20: ok 2.020s, VRAM ok
+  measured 17/20: ok 2.016s, VRAM ok
+  measured 18/20: ok 2.824s, VRAM ok
+  measured 19/20: ok 2.000s, VRAM ok
+  measured 20/20: ok 2.084s, VRAM ok
+3b-gptq-int4: toàn pipeline, batch 2
+  [0s] vllm.log: đang khởi động
+  [30s] vllm.log: đang khởi động
+  [40s] vllm.log: INFO 12-12 04:32:13 [__init__.py:244] Automatically detected platform cuda.
+  [52s] vllm.log: INFO 12-12 04:32:26 [cli_args.py:325] non-default args: {'host': '::1', 'port': 8001, 'model': 'hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4', 'dtype': 'half', 'revision': '34db2be711e3345c422e4880e0c4381dcc218606', 'max_model_len': 2048, 'quantization': 'gptq', 'enforce_eager': True, 'generation_config': 'vllm', 'gpu_memory_utilization': 0.2667, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 262144}, 'disable_mm_preprocessor_cache': True, 'max_num_seqs': 2, 'enable_prompt_tokens_details': True}
+  [82s] vllm.log: INFO 12-12 04:32:26 [cli_args.py:325] non-default args: {'host': '::1', 'port': 8001, 'model': 'hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4', 'dtype': 'half', 'revision': '34db2be711e3345c422e4880e0c4381dcc218606', 'max_model_len': 2048, 'quantization': 'gptq', 'enforce_eager': True, 'generation_config': 'vllm', 'gpu_memory_utilization': 0.2667, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 262144}, 'disable_mm_preprocessor_cache': True, 'max_num_seqs': 2, 'enable_prompt_tokens_details': True}
+  [92s] vllm.log: INFO 12-12 04:33:07 [gptq_marlin.py:174] Detected that the model can run with gptq_marlin, however you specified quantization=gptq explicitly, so forcing gptq. Use quantization=gptq_marlin for faster inference
+  [94s] vllm.log: INFO 12-12 04:33:09 [api_server.py:268] Started engine process with PID 32155
+  [124s] vllm.log: INFO 12-12 04:33:09 [api_server.py:268] Started engine process with PID 32155
+  [131s] vllm.log: INFO 12-12 04:33:44 [__init__.py:244] Automatically detected platform cuda.
+  [141s] vllm.log: INFO 12-12 04:33:55 [cuda.py:295] Using XFormers backend.
+  [143s] vllm.log: INFO 12-12 04:33:57 [model_runner.py:1171] Starting to load model hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4...
+  [145s] vllm.log: Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+  [149s] vllm.log: Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+  [151s] vllm.log: You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+  [161s] vllm.log: INFO 12-12 04:34:15 [executor_base.py:118] Maximum concurrency for 2048 tokens per request: 115.05x
+  [167s] vllm.log: INFO 12-12 04:34:22 [launcher.py:37] Route: /metrics, Methods: GET
+  [0s] backend.log: đang khởi động
+  [10s] backend.log: [startup] Checking vLLM
+  [12s] backend.log: ✅ API Client initialized: http://[::1]:8001/v1 (Model: hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4)
+  [14s] backend.log: [startup] Loading Segment on GPU 0
+  [36s] backend.log: ⏳ Loading Segment Pipeline on [cuda:0]...
+  [48s] backend.log: The new embeddings will be initialized from a multivariate normal distribution that has old embeddings' mean and covariance. As described in this article: https://nlp.stanford.edu/~johnhew/vocab-expansion.html. To disable this, use `mean_resizing=False`
+  [50s] backend.log: --------------
+  [52s] backend.log: vit: swin_l
+  [61s] backend.log: ⏳ Loading OpenCLIP ViT-H-14 for mask feature pooling...
+  [75s] backend.log: [startup] Loading CIR on GPU 0
+  warmup 1/2: ok 11.874s, VRAM ok
+  warmup 2/2: ok 3.493s, VRAM ok
+  measured 1/20: ok 2.913s, VRAM ok
+  measured 2/20: ok 3.156s, VRAM ok
+  measured 3/20: ok 2.476s, VRAM ok
+  measured 4/20: ok 2.783s, VRAM ok
+  measured 5/20: ok 2.624s, VRAM ok
+  measured 6/20: ok 3.656s, VRAM ok
+  measured 7/20: ok 3.154s, VRAM ok
+  measured 8/20: ok 2.532s, VRAM ok
+  measured 9/20: ok 2.576s, VRAM ok
+  measured 10/20: ok 2.267s, VRAM ok
+  measured 11/20: ok 2.736s, VRAM ok
+  measured 12/20: ok 3.367s, VRAM ok
+  measured 13/20: ok 2.491s, VRAM ok
+  measured 14/20: ok 2.409s, VRAM ok
+  measured 15/20: ok 2.412s, VRAM ok
+  measured 16/20: ok 2.425s, VRAM ok
+  measured 17/20: ok 2.340s, VRAM ok
+  measured 18/20: ok 2.596s, VRAM ok
+  measured 19/20: ok 2.314s, VRAM ok
+  measured 20/20: ok 2.716s, VRAM ok
+3b-gptq-int4: toàn pipeline, batch 4
+  [0s] vllm.log: đang khởi động
+  [30s] vllm.log: đang khởi động
+  [38s] vllm.log: INFO 12-12 04:37:45 [__init__.py:244] Automatically detected platform cuda.
+  [50s] vllm.log: INFO 12-12 04:37:58 [cli_args.py:325] non-default args: {'host': '::1', 'port': 8001, 'model': 'hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4', 'dtype': 'half', 'revision': '34db2be711e3345c422e4880e0c4381dcc218606', 'max_model_len': 2048, 'quantization': 'gptq', 'enforce_eager': True, 'generation_config': 'vllm', 'gpu_memory_utilization': 0.2667, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 262144}, 'disable_mm_preprocessor_cache': True, 'max_num_seqs': 4, 'enable_prompt_tokens_details': True}
+  [80s] vllm.log: INFO 12-12 04:37:58 [cli_args.py:325] non-default args: {'host': '::1', 'port': 8001, 'model': 'hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4', 'dtype': 'half', 'revision': '34db2be711e3345c422e4880e0c4381dcc218606', 'max_model_len': 2048, 'quantization': 'gptq', 'enforce_eager': True, 'generation_config': 'vllm', 'gpu_memory_utilization': 0.2667, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 262144}, 'disable_mm_preprocessor_cache': True, 'max_num_seqs': 4, 'enable_prompt_tokens_details': True}
+  [90s] vllm.log: INFO 12-12 04:38:39 [gptq_marlin.py:174] Detected that the model can run with gptq_marlin, however you specified quantization=gptq explicitly, so forcing gptq. Use quantization=gptq_marlin for faster inference
+  [92s] vllm.log: INFO 12-12 04:38:40 [api_server.py:268] Started engine process with PID 33323
+  [122s] vllm.log: INFO 12-12 04:38:40 [api_server.py:268] Started engine process with PID 33323
+  [126s] vllm.log: INFO 12-12 04:39:14 [__init__.py:244] Automatically detected platform cuda.
+  [139s] vllm.log: INFO 12-12 04:39:26 [cuda.py:295] Using XFormers backend.
+  [141s] vllm.log: INFO 12-12 04:39:27 [model_runner.py:1171] Starting to load model hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4...
+  [143s] vllm.log: Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+  [145s] vllm.log: INFO 12-12 04:39:33 [default_loader.py:272] Loading weights took 3.74 seconds
+  [147s] vllm.log: Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+  [149s] vllm.log: You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+  [157s] vllm.log: INFO 12-12 04:39:44 [executor_base.py:118] Maximum concurrency for 2048 tokens per request: 113.73x
+  [161s] vllm.log: INFO 12-12 04:39:48 [llm_engine.py:428] init engine (profile, create kv cache, warmup model) took 15.11 seconds
+  [0s] backend.log: đang khởi động
+  [10s] backend.log: [startup] Checking vLLM
+  [12s] backend.log: ✅ API Client initialized: http://[::1]:8001/v1 (Model: hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4)
+  [14s] backend.log: [startup] Loading Segment on GPU 0
+  [36s] backend.log: ⏳ Loading Segment Pipeline on [cuda:0]...
+  [52s] backend.log: --------------
+  [56s] backend.log: vit: swin_l
+  [62s] backend.log: ⏳ Loading OpenCLIP ViT-H-14 for mask feature pooling...
+  [75s] backend.log: [startup] Loading CIR on GPU 0
+  warmup 1/2: ok 14.901s, VRAM ok
+  warmup 2/2: ok 4.150s, VRAM ok
+  measured 1/20: ok 4.276s, VRAM ok
+  measured 2/20: ok 4.724s, VRAM ok
+  measured 3/20: ok 3.425s, VRAM ok
+  measured 4/20: ok 3.719s, VRAM ok
+  measured 5/20: ok 4.488s, VRAM ok
+  measured 6/20: ok 4.274s, VRAM ok
+  measured 7/20: ok 4.133s, VRAM ok
+  measured 8/20: ok 3.417s, VRAM ok
+  measured 9/20: ok 3.394s, VRAM ok
+  measured 10/20: ok 3.898s, VRAM ok
+  measured 11/20: ok 3.619s, VRAM ok
+  measured 12/20: ok 4.715s, VRAM ok
+  measured 13/20: ok 3.567s, VRAM ok
+  measured 14/20: ok 4.803s, VRAM ok
+  measured 15/20: ok 3.731s, VRAM ok
+  measured 16/20: ok 3.567s, VRAM ok
+  measured 17/20: ok 3.536s, VRAM ok
+  measured 18/20: ok 4.293s, VRAM ok
+  measured 19/20: ok 4.195s, VRAM ok
+  measured 20/20: ok 3.422s, VRAM ok
+3b-gptq-int4: toàn pipeline, batch 6
+  [0s] vllm.log: đang khởi động
+  [30s] vllm.log: đang khởi động
+  [36s] vllm.log: INFO 12-12 04:43:38 [__init__.py:244] Automatically detected platform cuda.
+  [48s] vllm.log: INFO 12-12 04:43:50 [cli_args.py:325] non-default args: {'host': '::1', 'port': 8001, 'model': 'hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4', 'dtype': 'half', 'revision': '34db2be711e3345c422e4880e0c4381dcc218606', 'max_model_len': 2048, 'quantization': 'gptq', 'enforce_eager': True, 'generation_config': 'vllm', 'gpu_memory_utilization': 0.2667, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 262144}, 'disable_mm_preprocessor_cache': True, 'max_num_seqs': 6, 'enable_prompt_tokens_details': True}
+  [78s] vllm.log: INFO 12-12 04:43:50 [cli_args.py:325] non-default args: {'host': '::1', 'port': 8001, 'model': 'hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4', 'dtype': 'half', 'revision': '34db2be711e3345c422e4880e0c4381dcc218606', 'max_model_len': 2048, 'quantization': 'gptq', 'enforce_eager': True, 'generation_config': 'vllm', 'gpu_memory_utilization': 0.2667, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 262144}, 'disable_mm_preprocessor_cache': True, 'max_num_seqs': 6, 'enable_prompt_tokens_details': True}
+  [88s] vllm.log: INFO 12-12 04:44:30 [config.py:1472] Using max model len 2048
+  [90s] vllm.log: INFO 12-12 04:44:32 [api_server.py:268] Started engine process with PID 34495
+  [120s] vllm.log: INFO 12-12 04:44:32 [api_server.py:268] Started engine process with PID 34495
+  [124s] vllm.log: INFO 12-12 04:45:05 [__init__.py:244] Automatically detected platform cuda.
+  [135s] vllm.log: INFO 12-12 04:45:17 [cuda.py:295] Using XFormers backend.
+  [137s] vllm.log: INFO 12-12 04:45:18 [model_runner.py:1171] Starting to load model hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4...
+  [139s] vllm.log: Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+  [143s] vllm.log: INFO 12-12 04:45:25 [default_loader.py:272] Loading weights took 4.55 seconds
+  [145s] vllm.log: Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+  [147s] vllm.log: You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+  [155s] vllm.log: INFO 12-12 04:45:37 [worker.py:294] model weights take 3.32GiB; non_torch_memory takes 0.06GiB; PyTorch activation peak memory takes 0.48GiB; the rest of the memory reserved for KV Cache is 7.99GiB.
+  [157s] vllm.log: INFO 12-12 04:45:37 [executor_base.py:118] Maximum concurrency for 2048 tokens per request: 113.56x
+  [161s] vllm.log: INFO 12-12 04:45:42 [llm_engine.py:428] init engine (profile, create kv cache, warmup model) took 17.21 seconds
+  [0s] backend.log: đang khởi động
+  [10s] backend.log: [startup] Checking vLLM
+  [12s] backend.log: ✅ API Client initialized: http://[::1]:8001/v1 (Model: hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4)
+  [14s] backend.log: [startup] Loading Segment on GPU 0
+  [36s] backend.log: ⏳ Loading Segment Pipeline on [cuda:0]...
+  [48s] backend.log: The new embeddings will be initialized from a multivariate normal distribution that has old embeddings' mean and covariance. As described in this article: https://nlp.stanford.edu/~johnhew/vocab-expansion.html. To disable this, use `mean_resizing=False`
+  [50s] backend.log: --------------
+  [52s] backend.log: vit: swin_l
+  [58s] backend.log: ⏳ Loading OpenCLIP ViT-H-14 for mask feature pooling...
+  [71s] backend.log: [startup] Loading CIR on GPU 0
+  warmup 1/2: ok 13.444s, VRAM ok
+  warmup 2/2: ok 7.450s, VRAM ok
+  measured 1/20: ok 6.927s, VRAM ok
+  measured 2/20: ok 4.938s, VRAM ok
+  measured 3/20: ok 4.666s, VRAM ok
+  measured 4/20: ok 4.716s, VRAM ok
+  measured 5/20: ok 5.116s, VRAM ok
+  measured 6/20: ok 6.366s, VRAM ok
+  measured 7/20: ok 5.084s, VRAM ok
+  measured 8/20: ok 4.939s, VRAM ok
+  measured 9/20: ok 5.030s, VRAM ok
+  measured 10/20: ok 5.080s, VRAM ok
+  measured 11/20: ok 4.997s, VRAM ok
+  measured 12/20: ok 4.698s, VRAM ok
+  measured 13/20: ok 4.815s, VRAM ok
+  measured 14/20: ok 5.007s, VRAM ok
+  measured 15/20: ok 5.411s, VRAM ok
+  measured 16/20: ok 4.589s, VRAM ok
+  measured 17/20: ok 5.267s, VRAM ok
+  measured 18/20: ok 6.154s, VRAM ok
+  measured 19/20: ok 4.656s, VRAM ok
+  measured 20/20: ok 4.707s, VRAM ok
+3b-gptq-int4: toàn pipeline, batch 8
+  [0s] vllm.log: đang khởi động
+  [30s] vllm.log: đang khởi động
+  [38s] vllm.log: INFO 12-12 04:49:57 [__init__.py:244] Automatically detected platform cuda.
+  [48s] vllm.log: INFO 12-12 04:50:08 [cli_args.py:325] non-default args: {'host': '::1', 'port': 8001, 'model': 'hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4', 'dtype': 'half', 'revision': '34db2be711e3345c422e4880e0c4381dcc218606', 'max_model_len': 2048, 'quantization': 'gptq', 'enforce_eager': True, 'generation_config': 'vllm', 'gpu_memory_utilization': 0.2667, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 262144}, 'disable_mm_preprocessor_cache': True, 'max_num_seqs': 8, 'enable_prompt_tokens_details': True}
+  [78s] vllm.log: INFO 12-12 04:50:08 [cli_args.py:325] non-default args: {'host': '::1', 'port': 8001, 'model': 'hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4', 'dtype': 'half', 'revision': '34db2be711e3345c422e4880e0c4381dcc218606', 'max_model_len': 2048, 'quantization': 'gptq', 'enforce_eager': True, 'generation_config': 'vllm', 'gpu_memory_utilization': 0.2667, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 262144}, 'disable_mm_preprocessor_cache': True, 'max_num_seqs': 8, 'enable_prompt_tokens_details': True}
+  [88s] vllm.log: INFO 12-12 04:50:48 [config.py:1472] Using max model len 2048
+  [90s] vllm.log: INFO 12-12 04:50:50 [api_server.py:268] Started engine process with PID 35671
+  [120s] vllm.log: INFO 12-12 04:50:50 [api_server.py:268] Started engine process with PID 35671
+  [126s] vllm.log: INFO 12-12 04:51:25 [__init__.py:244] Automatically detected platform cuda.
+  [137s] vllm.log: INFO 12-12 04:51:36 [cuda.py:295] Using XFormers backend.
+  [139s] vllm.log: INFO 12-12 04:51:38 [model_runner.py:1171] Starting to load model hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4...
+  [141s] vllm.log: Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+  [145s] vllm.log: INFO 12-12 04:51:44 [model_runner.py:1203] Model loading took 3.3184 GiB and 5.640611 seconds
+  [147s] vllm.log: You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+  [157s] vllm.log: INFO 12-12 04:51:55 [executor_base.py:118] Maximum concurrency for 2048 tokens per request: 113.40x
+  [161s] vllm.log: INFO 12-12 04:52:00 [llm_engine.py:428] init engine (profile, create kv cache, warmup model) took 16.19 seconds
+  [0s] backend.log: đang khởi động
+  [10s] backend.log: [startup] Checking vLLM
+  [12s] backend.log: ✅ API Client initialized: http://[::1]:8001/v1 (Model: hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4)
+  [14s] backend.log: [startup] Loading Segment on GPU 0
+  [34s] backend.log: ⏳ Loading Segment Pipeline on [cuda:0]...
+  [48s] backend.log: --------------
+  [52s] backend.log: vit: swin_l
+  [60s] backend.log: ⏳ Loading OpenCLIP ViT-H-14 for mask feature pooling...
+  [73s] backend.log: [startup] Loading CIR on GPU 0
+  warmup 1/2: ok 17.659s, VRAM ok
+  warmup 2/2: ok 6.340s, VRAM ok
+  measured 1/20: ok 6.525s, VRAM ok
+  measured 2/20: ok 6.523s, VRAM ok
+  measured 3/20: ok 6.055s, VRAM ok
+  measured 4/20: ok 6.041s, VRAM ok
+  measured 5/20: ok 6.652s, VRAM ok
+  measured 6/20: ok 6.811s, VRAM ok
+  measured 7/20: ok 7.224s, VRAM ok
+  measured 8/20: ok 7.008s, VRAM ok
+  measured 9/20: ok 6.620s, VRAM ok
+  measured 10/20: ok 5.943s, VRAM ok
+  measured 11/20: ok 6.242s, VRAM ok
+  measured 12/20: ok 7.262s, VRAM ok
+  measured 13/20: ok 7.738s, VRAM ok
+  measured 14/20: ok 7.664s, VRAM ok
+  measured 15/20: ok 6.131s, VRAM ok
+  measured 16/20: ok 6.553s, VRAM ok
+  measured 17/20: ok 6.328s, VRAM ok
+  measured 18/20: ok 6.468s, VRAM ok
+  measured 19/20: ok 6.425s, VRAM ok
+  measured 20/20: ok 6.235s, VRAM ok
+           case  ... warmup_gpu0_extra_mib
+0  3b-gptq-int4  ...                1344.0
+1  3b-gptq-int4  ...                3246.0
+2  3b-gptq-int4  ...                6646.0
+3  3b-gptq-int4  ...                9424.0
+4  3b-gptq-int4  ...               10656.0
+
+[5 rows x 44 columns]
+           case  ... min_vram_samples
+0  3b-gptq-int4  ...               71
+
+[1 rows x 19 columns]
+            case  ... max_seconds
+0   3b-gptq-int4  ...      1.1891
+1   3b-gptq-int4  ...      2.9585
+2   3b-gptq-int4  ...      2.9591
+3   3b-gptq-int4  ...      0.1446
+4   3b-gptq-int4  ...      0.0029
+5   3b-gptq-int4  ...      2.2612
+6   3b-gptq-int4  ...      3.4324
+7   3b-gptq-int4  ...      3.4415
+8   3b-gptq-int4  ...      0.2182
+9   3b-gptq-int4  ...      0.0435
+10  3b-gptq-int4  ...      4.2470
+11  3b-gptq-int4  ...      4.5739
+12  3b-gptq-int4  ...      4.6021
+13  3b-gptq-int4  ...      0.2584
+14  3b-gptq-int4  ...      0.0087
+15  3b-gptq-int4  ...      6.5755
+16  3b-gptq-int4  ...      6.0350
+17  3b-gptq-int4  ...      6.6177
+18  3b-gptq-int4  ...      0.3894
+19  3b-gptq-int4  ...      0.0034
+20  3b-gptq-int4  ...      7.2349
+21  3b-gptq-int4  ...      5.4316
+22  3b-gptq-int4  ...      7.2896
+23  3b-gptq-int4  ...      0.5215
+24  3b-gptq-int4  ...      0.0036
+
+[25 rows x 14 columns]
+           case  ... queries_per_second
+0  3b-gptq-int4  ...             0.4136
+1  3b-gptq-int4  ...             0.7415
+2  3b-gptq-int4  ...             1.0102
+3  3b-gptq-int4  ...             1.1632
+4  3b-gptq-int4  ...             1.2080
+
+[5 rows x 16 columns]
+Kết quả, CSV và nhật ký: /workspace/mcot-results/section-5-20261212-042235-sAlCFm/pipeline-batch-20261212-042239-642174
+Xác nhận kết quả: /workspace/mcot-results/section-5-20261212-042235-sAlCFm/pipeline-batch-20261212-042239-642174/validation_report.json
+Đã xác nhận đủ dữ liệu và tính lại thành công các chỉ số chính của Bảng 4.6, 4.7 và 4.8.

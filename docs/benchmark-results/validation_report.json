@@ -1,0 +1,29 @@
+{
+  "status": "ok",
+  "checks": {
+    "3b-gptq-int4/qwen_only": {
+      "measured_trials": 5
+    },
+    "3b-gptq-int4/batch_1": {
+      "measured_trials": 20,
+      "qwen_traces": 20
+    },
+    "3b-gptq-int4/batch_2": {
+      "measured_trials": 20,
+      "qwen_traces": 40
+    },
+    "3b-gptq-int4/batch_4": {
+      "measured_trials": 20,
+      "qwen_traces": 80
+    },
+    "3b-gptq-int4/batch_6": {
+      "measured_trials": 20,
+      "qwen_traces": 120
+    },
+    "3b-gptq-int4/batch_8": {
+      "measured_trials": 20,
+      "qwen_traces": 160
+    }
+  },
+  "errors": []
+}
