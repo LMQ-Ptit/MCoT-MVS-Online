@@ -25,10 +25,9 @@ REPO_DIR = Path(__file__).resolve().parents[1]
 for path in (REPO_DIR, REPO_DIR / "src", REPO_DIR / "segment"):
     sys.path.insert(0, str(path))
 
-from vllm_extractor import COT_SYSTEM_PROMPT, COT_USER_PROMPT_TEMPLATE, MCoTExtractor
+from vllm_extractor import COT_SYSTEM_PROMPT, COT_USER_PROMPT_TEMPLATE, DEFAULT_VLLM_MODEL, MCoTExtractor
 
-DEFAULT_MODEL = "hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4"
-DEFAULT_GALLERY = Path(os.environ.get("MCOT_DATA_DIR", Path.home() / "mcot-data")) / "mcot-vectors-toptee/gallery_toptee_vectors.pt"
+DEFAULT_GALLERY = Path(os.environ.get("MCOT_DATA_DIR", Path.home() / "mcot-data")) / "mcot-vectors/gallery_dress_vectors.pt"
 TOKEN_TTL = 3600
 MAX_BATCH_ITEMS = int(os.environ.get("MCOT_BENCHMARK_MAX_ITEMS", "16"))
 JWT_ALG = "HS256"
@@ -107,7 +106,7 @@ def qwen_probe_messages(image_path, text):
 
 
 def load_mcot():
-    model_name = os.environ.get("MCOT_MODEL_NAME", DEFAULT_MODEL)
+    model_name = os.environ.get("MCOT_MODEL_NAME", DEFAULT_VLLM_MODEL)
     api_base = os.environ.get("MCOT_VLLM_BASE_URL", "http://127.0.0.1:8001/v1").rstrip("/")
     api_key = os.environ.get("MCOT_VLLM_API_KEY", "EMPTY")
     request = Request(f"{api_base}/models", headers={"Authorization": f"Bearer {api_key}"})
@@ -150,7 +149,7 @@ async def lifespan(app):
         raise RuntimeError("Expose exactly one NVIDIA GPU with CUDA_VISIBLE_DEVICES.")
 
     gallery_path = Path(os.environ.get("MCOT_GALLERY_PATH", DEFAULT_GALLERY))
-    checkpoint_path = Path(os.environ.get("MCOT_CIR_CHECKPOINT", REPO_DIR / "src/checkpoints/toptee.pt"))
+    checkpoint_path = Path(os.environ.get("MCOT_CIR_CHECKPOINT", REPO_DIR / "src/checkpoints/dress.pt"))
     for path in (gallery_path, checkpoint_path):
         if not path.is_file():
             raise FileNotFoundError(f"Required backend artifact is missing: {path}")

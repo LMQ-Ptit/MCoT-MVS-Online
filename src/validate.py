@@ -38,8 +38,13 @@ def compute_fiq_val_metrics(
         batch_size=batch_size, num_workers=num_workers,
     )
 
-    print(f"Compute FashionIQ {relative_val_dataset.dress_types} validation metrics")
+    return score_fiq_predictions(
+        predicted_features, target_names, index_features, index_names,
+        index_features_ori, index_names_ori,
+    )
 
+def score_fiq_predictions(predicted_features, target_names, index_features, index_names,
+                          index_features_ori, index_names_ori):
     def get_metrics(query_feature, target_name, index_feature, index_name):
         # Normalize the index features
         index_feature = F.normalize(index_feature, dim=-1).float()

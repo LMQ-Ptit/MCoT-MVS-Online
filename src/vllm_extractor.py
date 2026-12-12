@@ -7,6 +7,10 @@ from typing import Union, Optional, Dict, Any
 from PIL import Image
 import torch
 
+DEFAULT_VLLM_MODEL = "hfl/Qwen2.5-VL-7B-Instruct-GPTQ-Int4"
+MAX_OUTPUT_TOKENS = 256
+OUTPUT_FIELDS = ("target", "retained", "deleted")
+
 COT_SYSTEM_PROMPT = (
     "You are an expert multimodal reasoning assistant for Composed Image Retrieval (CIR).\n"
     "Your task is to analyze a Reference Image and a user's Modification Instruction, "
@@ -20,14 +24,15 @@ COT_USER_PROMPT_TEMPLATE = (
     "2. Identify what specific changes are requested in the Modification Instruction.\n"
     "3. Imagine the Target Image after applying the changes.\n"
     "4. Distinguish which attributes are RETAINED from the reference, and which are REMOVED/CHANGED.\n"
-    "Finally, summarize your conclusion in this JSON block:\n"
-    "```json\n"
+    "Return exactly one JSON object with the three string fields below. "
+    "Use at most 20 words in each field value (target, retained, and deleted). "
+    "Keep the entire response within 256 output tokens. "
+    "Keep the reasoning internal. Output no explanation or Markdown.\n"
     "{\n"
-    '  "target": "<detailed caption of the modified target clothing>",\n'
+    '  "target": "<brief caption of the modified target clothing>",\n'
     '  "retained": "<attributes kept from the original image>",\n'
     '  "deleted": "<attributes from the original image that were replaced or removed>"\n'
-    "}\n"
-    "```"
+    "}"
 )
 
 
@@ -47,11 +52,12 @@ class MCoTExtractor:
     def __init__(
         self,
         mode: str = "local",
-        model_name: str = "Qwen/Qwen2.5-VL-3B-Instruct",
+        model_name: Optional[str] = None,
         device: str = "cuda:1",
         torch_dtype: Optional[torch.dtype] = None,
         api_base: Optional[str] = None,
         api_key: Optional[str] = None,
+        strict_json: bool = False,
     ):
         """
         mode:
@@ -62,7 +68,10 @@ class MCoTExtractor:
             - Defaults to 'cuda:1' to keep 'cuda:0' free for the Segment pipeline.
         """
         self.mode = mode.lower()
-        self.model_name = model_name
+        self.model_name = model_name or (
+            DEFAULT_VLLM_MODEL if self.mode == "api" else "Qwen/Qwen2.5-VL-3B-Instruct"
+        )
+        self.strict_json = strict_json
 
         # Validate device availability
         if "cuda" in device and not torch.cuda.is_available():
@@ -263,7 +272,7 @@ class MCoTExtractor:
         with torch.no_grad():
             output_ids = self.model.generate(
                 **inputs,
-                max_new_tokens=256,
+                max_new_tokens=MAX_OUTPUT_TOKENS,
                 temperature=0.2,
             )
 
@@ -298,13 +307,22 @@ class MCoTExtractor:
             },
         ]
 
+        payload = {
+            "model": self.model_name,
+            "messages": messages,
+            "max_tokens": MAX_OUTPUT_TOKENS,
+            "temperature": 0.2,
+        }
+        constraints = {}
+        if self.strict_json:
+            constraints["guided_json"] = {
+                "type": "object",
+                "properties": {key: {"type": "string"} for key in OUTPUT_FIELDS},
+                "required": list(OUTPUT_FIELDS),
+                "additionalProperties": False,
+            }
         if self.client:
-            response = self.client.chat.completions.create(
-                model=self.model_name,
-                messages=messages,
-                max_tokens=256,
-                temperature=0.2,
-            )
+            response = self.client.chat.completions.create(**payload, extra_body=constraints)
             raw_text = response.choices[0].message.content
         else:
             import requests
@@ -312,16 +330,19 @@ class MCoTExtractor:
                 "Authorization": f"Bearer {self.api_key}",
                 "Content-Type": "application/json",
             }
-            payload = {
-                "model": self.model_name,
-                "messages": messages,
-                "max_tokens": 256,
-                "temperature": 0.2,
-            }
-            resp = requests.post(f"{self.api_base}/chat/completions", headers=headers, json=payload, timeout=60)
+            resp = requests.post(
+                f"{self.api_base}/chat/completions", headers=headers, json={**payload, **constraints}, timeout=60,
+            )
             resp.raise_for_status()
             raw_text = resp.json()["choices"][0]["message"]["content"]
 
+        if self.strict_json:
+            value = json.loads(raw_text)
+            if not isinstance(value, dict) or set(value) != set(OUTPUT_FIELDS) or any(
+                not isinstance(value[key], str) or not value[key].strip() for key in OUTPUT_FIELDS
+            ):
+                raise ValueError("vLLM must return target, retained and deleted as nonempty JSON strings.")
+            return {key: value[key].strip() for key in OUTPUT_FIELDS}
         return self._parse_json_response(raw_text, default_caption=modification_text)
 
 
@@ -330,7 +351,7 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Test MCoT VLLM Extractor")
     parser.add_argument("--mode", type=str, default="mock", choices=["local", "api", "mock"])
-    parser.add_argument("--model_name", type=str, default="Qwen/Qwen2.5-VL-3B-Instruct")
+    parser.add_argument("--model_name", type=str)
     parser.add_argument("--device", type=str, default="cuda:1")
     parser.add_argument(
         "--image_path",

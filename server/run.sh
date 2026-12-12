@@ -10,36 +10,49 @@ task="${1:-serve}"
 if [[ $# -gt 0 ]]; then shift; fi
 case "$task" in
     bench-qwen) exec .venvs/qwen-bench/bin/python -u server/benchmark_qwen.py ;;
-    validate) exec "$backend" -u server/validate.py "$@" ;;
+    validate)
+        for option in "$@"; do
+            if [[ "$option" == --check-only || "$option" == --help || "$option" == -h ]]; then
+                exec "$backend" -u server/validate.py "$@"
+            fi
+        done
+        ;;
     serve|bench-pipeline) ;;
     *) echo "Usage: bash server/run.sh {serve|validate|bench-qwen|bench-pipeline}" >&2; exit 2 ;;
 esac
-# Reserve about 8 GiB for the GPTQ engine across both card sizes.
+# Reserve about 12 GiB for the 7B GPTQ engine across both card sizes.
 total=$(nvidia-smi --id=0 --query-gpu=memory.total --format=csv,noheader,nounits)
-export MCOT_VLLM_GPU_MEMORY_UTILIZATION="${MCOT_VLLM_GPU_MEMORY_UTILIZATION:-$(awk -v mib="$total" 'BEGIN {printf "%.4f",8192/mib}')}"
+export MCOT_VLLM_GPU_MEMORY_UTILIZATION="${MCOT_VLLM_GPU_MEMORY_UTILIZATION:-$(awk -v mib="$total" 'BEGIN {printf "%.4f",12288/mib}')}"
 export MCOT_BATCH_SIZE="${MCOT_BATCH_SIZE:-2}"
 if ! [[ $MCOT_BATCH_SIZE =~ ^([1-9]|1[0-6])$ ]]; then
     echo "MCOT_BATCH_SIZE must be an integer from 1 to 16." >&2
     exit 2
 fi
 if [[ "$task" == bench-pipeline ]]; then exec "$backend" -u server/benchmark_pipeline.py; fi
-: "${MCOT_SEARCH_API_KEY:?Export MCOT_SEARCH_API_KEY}" "${MCOT_SEARCH_JWT_SECRET:?Export MCOT_SEARCH_JWT_SECRET}"
 weights="$MCOT_DATA_DIR/mcot-mvs-weights-full"
-case "${MCOT_CATEGORY:-toptee}" in
-    dress) gallery="$MCOT_DATA_DIR/mcot-vectors/gallery_dress_vectors.pt"; checkpoint=dress ;;
-    toptee) gallery="$MCOT_DATA_DIR/mcot-vectors-toptee/gallery_toptee_vectors.pt"; checkpoint=toptee ;;
-    *) echo "MCOT_CATEGORY must be dress or toptee." >&2; exit 2 ;;
-esac
-export MCOT_CIR_CHECKPOINT="${MCOT_CIR_CHECKPOINT:-$weights/$checkpoint.pt}"
 export MCOT_SAM_CHECKPOINT="${MCOT_SAM_CHECKPOINT:-$weights/sam2.1_hiera_large.pt}"
 export MCOT_RAM_CHECKPOINT="${MCOT_RAM_CHECKPOINT:-$weights/ram_plus_swin_large_14m.pth}"
-export MCOT_GALLERY_PATH="${MCOT_GALLERY_PATH:-$gallery}"
-for path in "$MCOT_CIR_CHECKPOINT" "$MCOT_SAM_CHECKPOINT" "$MCOT_RAM_CHECKPOINT" "$MCOT_GALLERY_PATH"; do
+artifacts=("$MCOT_SAM_CHECKPOINT" "$MCOT_RAM_CHECKPOINT")
+ports=(8001)
+if [[ "$task" == serve ]]; then
+    : "${MCOT_SEARCH_API_KEY:?Export MCOT_SEARCH_API_KEY}" "${MCOT_SEARCH_JWT_SECRET:?Export MCOT_SEARCH_JWT_SECRET}"
+    case "${MCOT_CATEGORY:-dress}" in
+        dress) gallery="$MCOT_DATA_DIR/mcot-vectors/gallery_dress_vectors.pt"; checkpoint=dress ;;
+        toptee) gallery="$MCOT_DATA_DIR/mcot-vectors-toptee/gallery_toptee_vectors.pt"; checkpoint=toptee ;;
+        *) echo "MCOT_CATEGORY must be dress or toptee." >&2; exit 2 ;;
+    esac
+    export MCOT_CIR_CHECKPOINT="${MCOT_CIR_CHECKPOINT:-$weights/$checkpoint.pt}"
+    export MCOT_GALLERY_PATH="${MCOT_GALLERY_PATH:-$gallery}"
+    artifacts+=("$MCOT_CIR_CHECKPOINT" "$MCOT_GALLERY_PATH")
+    ports+=(8000)
+fi
+for path in "${artifacts[@]}"; do
     [[ -s "$path" ]] || { echo "Missing artifact: $path" >&2; exit 1; }
 done
-"$backend" - <<'PY'
+"$backend" - "${ports[@]}" <<'PY'
 import socket
-for port in (8000, 8001):
+import sys
+for port in map(int, sys.argv[1:]):
     with socket.socket() as s:
         s.bind(("127.0.0.1", port))
 PY
@@ -66,6 +79,12 @@ until curl -fsS --max-time 3 http://127.0.0.1:8001/v1/models >/dev/null 2>&1; do
     (( SECONDS < deadline )) || { echo "vLLM startup deadline exceeded" >&2; exit 1; }
     sleep 2
 done
+if [[ "$task" == validate ]]; then
+    export MCOT_VLLM_BASE_URL="http://127.0.0.1:8001/v1"
+    export MCOT_VLLM_API_KEY="EMPTY"
+    "$backend" -u server/validate.py "$@"
+    exit
+fi
 setsid "$backend" -m uvicorn app:app --app-dir server --workers 1 --host "${MCOT_BIND_HOST:-127.0.0.1}" --port 8000 &
 children+=("$!")
 wait -n "${children[@]}"

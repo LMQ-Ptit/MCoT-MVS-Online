@@ -54,7 +54,6 @@ def prepare_dataset(root, slug, required, check_only):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--toptee", action="store_true", help="Also include the precomputed Toptee gallery.")
     parser.add_argument("--check", action="store_true", help="Check local files without downloading.")
     args = parser.parse_args()
     root = Path(os.environ.get("MCOT_DATA_DIR", Path.home() / "mcot-data")).expanduser()
@@ -66,8 +65,6 @@ def main():
         ("thichuy/mcot-vectors", ("gallery_dress_vectors.pt",)),
         ("thichuy/fashion-iq-images", images),
     ]
-    if args.toptee:
-        datasets.append(("b22dckh099lngminhqu/mcot-vectors-toptee", ("gallery_toptee_vectors.pt",)))
     for slug, required in datasets:
         try:
             prepare_dataset(root, slug, required, args.check)

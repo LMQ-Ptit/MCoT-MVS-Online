@@ -38,7 +38,7 @@ service)
     "$py" -m pip install torch==2.3.1 torchvision==0.18.1 --index-url https://download.pytorch.org/whl/cu121
     "$py" -m pip install -r requirements.txt "numpy<2" transformers==4.49.0 timm==0.9.16 fairscale==0.4.13 \
         pycocotools sentencepiece "fastapi==0.115.14" uvicorn pyjwt python-multipart openai==1.93.0 \
-        nvidia-ml-py gdown==5.2.0 "git+https://github.com/xinyu1205/recognize-anything.git"
+        nvidia-ml-py "git+https://github.com/xinyu1205/recognize-anything.git"
     "$py" -m pip check
     PYTHONPATH="$PWD/segment:$PWD/src" "$py" -c 'import get_masks, model, jwt, openai, torch; print(torch.ones(1, device="cuda"))'
     make_env vllm
@@ -55,7 +55,7 @@ qwen-bench)
         torch==2.8.0+cu128 torchvision==0.23.0+cu128 torchaudio==2.8.0+cu128 \
         xformers==0.0.32.post1 transformers==4.55.2 bitsandbytes==0.46.1 pandas
     ;;
-*) echo "Usage: bash server/setup.sh {service|qwen-bench|data [--check] [--toptee]}" >&2; exit 2 ;;
+*) echo "Usage: bash server/setup.sh {service|qwen-bench|data [--check]}" >&2; exit 2 ;;
 esac
 "$py" -m pip check
 "$py" -c 'import vllm, torch; print(vllm.__version__, torch.__version__, torch.ones(1, device="cuda"))'

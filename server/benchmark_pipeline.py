@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -54,10 +55,10 @@ for device in gpu_devices:
 
 images_dir = DATA / "fashion-iq-images"
 weights_dir = DATA / "mcot-mvs-weights-full"
-gallery_dir = DATA / "mcot-vectors-toptee"
-gallery_path = dataset_file(gallery_dir, "gallery_toptee_vectors.pt")
+gallery_dir = DATA / "mcot-vectors"
+gallery_path = dataset_file(gallery_dir, "gallery_dress_vectors.pt")
 MODEL_CASES = [
-    ("3b-gptq-int4", "hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4"),
+    ("7b-gptq-int4", "hfl/Qwen2.5-VL-7B-Instruct-GPTQ-Int4"),
 ]
 MODEL_REVISIONS = {}  # Optional: copy model ID -> SHA from an earlier benchmark_config.json.
 BATCH_SIZES = (1, 2, 4, 6)
@@ -75,14 +76,13 @@ STARTUP_TIMEOUT_SECONDS = int(os.environ.get("MCOT_STARTUP_TIMEOUT", "1200"))
 REQUEST_TIMEOUT_SECONDS = 180
 VRAM_SAMPLE_SECONDS = 0.020
 
-# Keep the first three queries comparable to previous runs, and add distinct items for batch 4/6.
+# Benchmark the Dress gallery shipped in thichuy/mcot-vectors.
+caption_path = ROOT / "data/fiq/fashionIQ_dataset/captions/cap.dress.val.json"
+annotations = json.loads(caption_path.read_text(encoding="utf-8"))
 query_specs = [
-    ("toptee-val-0003", "B00BM27KWQ.png", "is yellow with fringe. is yellow with shorter sleeves."),
-    ("toptee-val-0005", "B00B02GQ1E.png", "has longer lace sleeves in white. Is longer sleeved."),
-    ("toptee-val-0009", "B00ADM33S6.png", "has a black color and no v-neck. is darker and has a higher neckline."),
-    ("toptee-val-0002", "B0088WRQVS.png", "i taank top. has spaghetti straps."),
-    ("toptee-val-0006", "B007GO8A00.png", "is red in color. is red and less revealing."),
-    ("toptee-val-0008", "B00DEJR2EQ.png", "The shirt is purple with ruffles. is purple and long sleeved."),
+    (f"dress-val-{index:04d}", f"{row['candidate']}.png",
+     ". ".join(text.strip().rstrip(".") for text in row["captions"]) + ".")
+    for index, row in enumerate(annotations[:6], start=1)
 ]
 qwen_probe_id = "dress-val-0001"
 qwen_probe_image = dataset_file(images_dir, "B005X4PL1G.png")
@@ -102,7 +102,7 @@ working_dir = Path(os.environ["MCOT_RESULTS_DIR"])
 required_weights = {
     "SAM2": "sam2.1_hiera_large.pt",
     "RAM++": "ram_plus_swin_large_14m.pth",
-    "CIR Toptee": "toptee.pt",
+    "CIR Dress": "dress.pt",
 }
 weight_paths = {name: dataset_file(weights_dir, filename) for name, filename in required_weights.items()}
 for name, path in weight_paths.items():
@@ -119,7 +119,6 @@ print(f"Dataset trọng số dùng cho setup: {weights_dir}")
 
 
 import hashlib
-import json
 import math
 import re
 import secrets
@@ -605,7 +604,7 @@ def candidate_env(folder, model_id, batch_size):
         "MCOT_BATCH_SIZE": str(batch_size), "MCOT_BENCHMARK_MAX_ITEMS": str(BATCH_SIZES[-1]),
         "MCOT_VLLM_GPU_MEMORY_UTILIZATION": str(VLLM_GPU_MEMORY_UTILIZATION),
         "MCOT_SEARCH_API_KEY": api_key, "MCOT_SEARCH_JWT_SECRET": jwt_secret,
-        "MCOT_CIR_CHECKPOINT": str(weight_paths["CIR Toptee"]), "MCOT_GALLERY_PATH": str(gallery_path),
+        "MCOT_CIR_CHECKPOINT": str(weight_paths["CIR Dress"]), "MCOT_GALLERY_PATH": str(gallery_path),
         "MCOT_VLLM_BASE_URL": vllm_url, "MCOT_VLLM_API_KEY": "EMPTY",
         "MCOT_MODEL_NAME": model_id, "MCOT_MODEL_REVISION": revisions[model_id],
         "MCOT_BENCHMARK_MAX_TOKENS": str(QWEN_MAX_TOKENS),

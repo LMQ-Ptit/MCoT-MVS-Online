@@ -10,7 +10,7 @@
 
 ## Chạy trên RunPod với một GPU
 
-Nhánh `quylm_server_gpu` chạy Qwen2.5-VL-3B GPTQ Int4, RAM++, Grounding DINO, SAM 2.1, OpenCLIP và CIR trên cùng thiết bị `cuda:0`. vLLM phục vụ Qwen qua cổng nội bộ 8001. FastAPI nạp các mô hình thị giác một lần và phục vụ cổng 8000. Gallery của danh mục đang chạy nằm trong RAM và được xếp hạng bằng CPU. Backend có thể gửi nhiều cặp ảnh–văn bản trong một request.
+Nhánh `quylm_server_gpu` chạy Qwen2.5-VL-7B GPTQ Int4, RAM++, Grounding DINO, SAM 2.1, OpenCLIP và CIR trên cùng thiết bị `cuda:0`. vLLM phục vụ Qwen qua cổng nội bộ 8001. FastAPI nạp các mô hình thị giác một lần và phục vụ cổng 8000. Gallery của danh mục đang chạy nằm trong RAM và được xếp hạng bằng CPU. Backend có thể gửi nhiều cặp ảnh–văn bản trong một request.
 
 | Công việc trước đây trên Kaggle | Lệnh trong Pod |
 | --- | --- |
@@ -124,7 +124,13 @@ bash server/setup.sh data
 bash server/setup.sh data --check
 ```
 
-Mặc định, script tải `thichuy/mcot-mvs-weights-full`, `thichuy/mcot-vectors` và `thichuy/fashion-iq-images`. Script đưa các tệp cần dùng về cấu trúc bên dưới và dùng lại dataset nếu đã tìm đủ tệp yêu cầu. Chế độ `--check` kiểm tra sự hiện diện và kích thước khác 0 của checkpoint, gallery và ảnh tham chiếu/đích trong bộ benchmark Qwen. Nếu dữ liệu đã có trên volume theo đúng cấu trúc, có thể chạy thẳng `--check`.
+Script tải dữ liệu từ ba dataset bên dưới.
+
+- [Checkpoint CIR, RAM++ và SAM 2.1](https://www.kaggle.com/datasets/thichuy/mcot-mvs-weights-full)
+- [Vector gallery Dress](https://www.kaggle.com/datasets/thichuy/mcot-vectors)
+- [Ảnh FashionIQ](https://www.kaggle.com/datasets/thichuy/fashion-iq-images)
+
+Script đưa các tệp về cấu trúc bên dưới và dùng lại dataset nếu đã tìm đủ tệp yêu cầu. Chế độ `--check` kiểm tra checkpoint, gallery và các ảnh trong bộ benchmark Qwen. Các model nền Qwen, OpenCLIP và Grounding DINO được nạp từ kho model khi chạy lần đầu.
 
 ```text
 /workspace/mcot-data/
@@ -135,7 +141,7 @@ Mặc định, script tải `thichuy/mcot-mvs-weights-full`, `thichuy/mcot-vecto
   mcot-vectors/gallery_dress_vectors.pt
 ```
 
-Ba nguồn này dùng được cho **service Dress**. Chạy `MCOT_CATEGORY=dress bash server/run.sh serve` sau khi nạp khóa của service ở bước 3. Cấu hình service mặc định và benchmark toàn pipeline hiện dùng **Toptee**. Để chuẩn bị gallery Toptee đúng danh mục, chạy `bash server/setup.sh data --toptee`. Lệnh tải thêm `b22dckh099lngminhqu/mcot-vectors-toptee` và đặt `gallery_toptee_vectors.pt` tại `$MCOT_DATA_DIR/mcot-vectors-toptee/`. Có thể dùng `bash server/setup.sh data --check --toptee` để kiểm tra cả gallery này.
+Service và benchmark toàn pipeline mặc định dùng gallery **Dress**. Validation tính gallery theo từng danh mục từ ảnh FashionIQ và checkpoint tương ứng, nên hỗ trợ cả Dress, Shirt và Toptee.
 
 ### 3. Khởi động service và gọi từ backend
 
@@ -173,29 +179,26 @@ Nếu backend gọi qua HTTP proxy của Pod, thêm **8000** vào danh sách HTT
 
 ### 4. Đánh giá Recall trên FashionIQ
 
-Validation sử dụng đặc trưng vùng tính sẵn cho **ảnh tham chiếu**, checkpoint theo danh mục và ảnh gốc. Gallery vector Toptee của dịch vụ online phục vụ một mục đích khác. Chuẩn bị đặc trưng một lần từ gói FashionIQ của tác giả.
+Dừng AI service trước khi validate để giải phóng GPU và cổng 8001. Validation khởi động vLLM cục bộ với Qwen 7B GPTQ Int4. Với mỗi truy vấn, nó gửi ảnh tham chiếu và mô tả chỉnh sửa cho Qwen để sinh mới `target`, `retained` và `deleted`. Validation yêu cầu vLLM sinh theo schema JSON. Đầu ra lỗi JSON làm lượt validate dừng để báo truy vấn lỗi. Segment tính đặc trưng vùng tại chỗ và CIR tạo vector cho các ảnh gallery từ dữ liệu FashionIQ.
 
 ```bash
 export MCOT_DATA_DIR="${MCOT_DATA_DIR:-/workspace/mcot-data}"
-.venvs/backend/bin/gdown 19eBDQEFDpzSEALGSnm6lgSY31MJiYsLz -O "$MCOT_DATA_DIR/regions.zip"
-.venvs/backend/bin/python server/prepare_regions.py "$MCOT_DATA_DIR/regions.zip" dress shirt toptee
 bash server/run.sh validate dress shirt toptee --check-only
-bash server/run.sh validate dress shirt toptee --batch-size 16
+bash server/run.sh validate dress shirt toptee --batch-size 4
 ```
 
-Nếu đã có `$MCOT_DATA_DIR/seg_features_vit-h_patch/<image_id>/seg_feature.pt`, bắt đầu từ `--check-only`. Lần chạy thật chuẩn bị ảnh 256 × 256 còn thiếu và ghi JSON từng danh mục cùng `fashioniq_recall.csv` vào thư mục `validate-*`. Khi so sánh kết quả, đọc cột `gallery` để chọn đúng giao thức `query_gallery` hay `split_gallery`.
+`--check-only` kiểm tra checkpoint và ảnh của split validation mà không khởi động GPU. Lần chạy thật ghi JSON từng danh mục cùng `fashioniq_recall.csv` vào thư mục `validate-*`. Khi so sánh kết quả, đọc cột `gallery` để chọn đúng giao thức `query_gallery` hay `split_gallery`. Ghi rõ điều kiện sinh suy luận trực tiếp và tính vùng tại chỗ khi đối chiếu với kết quả cũ dùng đặc trưng và đầu ra tính sẵn.
 
 ### 5. Benchmark pipeline, VRAM và độ trễ
 
-Dừng service trước khi đo. Chuẩn bị gallery Toptee bằng `bash server/setup.sh data --toptee`, rồi chạy `bash server/run.sh bench-pipeline` trên GPU trống. Benchmark nạp Qwen riêng cho phép đo một truy vấn, sau đó lần lượt khởi động toàn pipeline cho batch 1, 2, 4 và 6. Mỗi batch có 2 lượt warm-up và 20 lượt đo. Phép đo Qwen riêng có 5 lượt sau warm-up. Trọng số tải về được dùng lại trên đĩa. Các lượt đo tắt prefix cache và cache tiền xử lý đa phương thức. Thời gian khởi động được ghi riêng.
+Dừng service trước khi đo. Chạy `bash server/run.sh bench-pipeline` trên GPU trống. Benchmark nạp Qwen 7B GPTQ riêng cho phép đo một truy vấn, sau đó khởi động toàn pipeline với gallery Dress cho batch 1, 2, 4 và 6. Mỗi batch có 2 lượt warm-up và 20 lượt đo. Phép đo Qwen riêng có 5 lượt sau warm-up. Trọng số tải về được dùng lại trên đĩa. Các lượt đo tắt prefix cache và cache tiền xử lý đa phương thức. Thời gian khởi động được ghi riêng.
 
 Kết quả nằm trong `$MCOT_RESULTS_DIR/pipeline-batch-*`, dưới `/workspace/mcot-results` nếu dùng cấu hình ở bước 1. Dùng `table_4_6_qwen_vram.csv`, `table_4_7_stage_timing.csv` và `table_4_8_pipeline_latency.csv` khi `validation_report.json` ghi `status=ok`. CSV từng lượt, telemetry số token, log và mẫu NVML cho phép kiểm tra lượt OOM, timeout hoặc phản hồi chạm giới hạn token. VRAM đỉnh là giá trị cao nhất **quan sát được** khi lấy mẫu. Trong phép đo toàn pipeline, `gpu0_peak_mib` bao gồm cả Qwen, Segment và CIR.
 
-Mặc định launcher đặt ngân sách vLLM khoảng 8 GiB theo tổng VRAM của card, tương ứng khoảng 0,25 trên card 32 GiB hoặc 0,167 trên card 48 GiB. Đây là tham số khởi đầu cho Qwen 3B GPTQ. Bộ nhớ còn lại dành cho backend và phần phát sinh theo batch. Nếu log vLLM báo thiếu KV cache khi khởi động, tăng dần `MCOT_VLLM_GPU_MEMORY_UTILIZATION`. Nếu backend hết VRAM khi xử lý ảnh, giảm batch hoặc giảm ngân sách vLLM sau khi kiểm tra khả năng chứa KV cache. Đo lại với cùng ngân sách trước khi chọn cấu hình triển khai. Ví dụ lệnh chạy sau khi đã kiểm tra trên card thực tế:
+Launcher đặt ngân sách khởi điểm khoảng 12 GiB cho Qwen 7B GPTQ. Nếu vLLM báo thiếu KV cache khi khởi động, tăng dần `MCOT_VLLM_GPU_MEMORY_UTILIZATION`. Nếu backend hết VRAM khi xử lý ảnh, giảm batch hoặc giảm ngân sách vLLM sau khi kiểm tra khả năng chứa KV cache.
 
 ```bash
-MCOT_VLLM_GPU_MEMORY_UTILIZATION=0.25 bash server/run.sh bench-pipeline
-MCOT_VLLM_GPU_MEMORY_UTILIZATION=0.25 MCOT_BATCH_SIZE=4 bash server/run.sh serve
+MCOT_BATCH_SIZE=4 bash server/run.sh serve
 ```
 
 ### 6. Benchmark Qwen và xuất JSON chấm ngữ nghĩa
@@ -203,7 +206,7 @@ MCOT_VLLM_GPU_MEMORY_UTILIZATION=0.25 MCOT_BATCH_SIZE=4 bash server/run.sh serve
 ```bash
 bash server/setup.sh qwen-bench
 # Chỉ chạy một cấu hình để thử trước
-MCOT_CASES=3b-gptq bash server/run.sh bench-qwen
+MCOT_CASES=7b-gptq bash server/run.sh bench-qwen
 # Chạy cả 3B và 7B, mỗi loại có FP16, NF4, AWQ, GPTQ
 bash server/run.sh bench-qwen
 ```
@@ -231,19 +234,15 @@ pip install -r requirements.txt
 
 If you want to generate masks and segmentation features manually, follow the steps below:
 
-### 1. Download Checkpoints
+### 1. Prepare Checkpoints
 
-* **RAM++**: [ram\_plus\_swin\_large\_14m.pth](https://huggingface.co/xinyu1205/recognize-anything-plus-model/blob/main/ram_plus_swin_large_14m.pth)
-  → Put it in `./segment/ram_models/` directory
-
-* **SAM2**: [sam2.1\_hiera\_large.pt](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt)
-  → Put it in `./segment/sam2/checkpoints/` directory
+Use `ram_plus_swin_large_14m.pth` and `sam2.1_hiera_large.pt` from the Kaggle setup above. The legacy scripts expect them in `segment/ram_models/` and `segment/sam2/checkpoints/`, respectively.
 
 ### 2. Generate Masks
 
 ```bash
 cd segment
-python get_mask.py
+python get_masks.py
 ```
 
 ### 3. Extract Segmentation Features
@@ -252,12 +251,6 @@ python get_mask.py
 python extract_seg_feature_cirr.py
 python extract_seg_feature_fiq.py
 ```
-
-Or download the pre-extracted segmentation features directly:
-
-* **CIRR**: [Download](https://drive.google.com/file/d/1MV8ITivi-Ik-qehj5Ud3aw11pG-cIp9V/view?usp=drive_link)
-* **FashionIQ**: [Download](https://drive.google.com/file/d/19eBDQEFDpzSEALGSnm6lgSY31MJiYsLz/view?usp=drive_link)
-
 
 ---
 
@@ -279,9 +272,7 @@ data/
     └── segment/seg_features_vit-h_patch/
 ```
 
-> 📥 Download FashionIQ images from [Yandex Disk](https://disk.yandex.com/d/Z2E54WCwvrQA3A)
-> Then run the [resize\_images.py](https://github.com/XiaoxiaoGuo/fashion-iq/blob/master/start_kit/resize_images.py) script.
-> Resized images should be saved to `./data/fiq/fashionIQ_dataset/resized_image/`.
+The legacy training scripts expect resized FashionIQ images under `data/fiq/fashionIQ_dataset/resized_image/`. Take the source images from the Kaggle setup above.
 
 ---
 
@@ -300,8 +291,7 @@ data/
     └── segment/seg_features_vit-h_patch/
 ```
 
-> 📥 Follow the [official CIRR repository](https://github.com/Cuberick-Orion/CIRR) to download and unzip the dataset.
-> Place the files under `./data/cirr_dataset/`.
+CIRR commands require an existing local copy of the dataset.
 
 ---
 
@@ -325,13 +315,7 @@ CUDA_VISIBLE_DEVICES=<device_id> python train.py --dataset toptee --loss_weight 
 
 ## Inference
 
-Download pre-trained checkpoints:
-
-* **CIRR checkpoint**: [Download](https://drive.google.com/file/d/1OJRFIk1TTwd4iRgNNcpBESrNMJuUVo2h/view?usp=drive_link)
-* **dress checkpoint**: [Download](https://drive.google.com/file/d/1tNMtH1SABWU7HsREc297STgkj52gtsFL/view?usp=drive_link)
-* **shirt checkpoint**: [Download](https://drive.google.com/file/d/1r526gq_lHyDxm1fhrTxDwsFzChDNNTf3/view?usp=drive_link)
-* **toptee checkpoint**: [Download](https://1drv.ms/u/c/a76cc9a14c451e3b/EatrK0L9tc9IqboXxSN76DcBwIoXtuDosRsMkn7XRWiFeg?e=t2ZxuS)
-  → Place in the `checkpoints/` directory
+Use the FashionIQ checkpoints from the Kaggle setup above. CIRR inference requires an existing local CIRR checkpoint.
 
 ### CIRR Inference
 
@@ -340,7 +324,9 @@ cd src
 CUDA_VISIBLE_DEVICES=<device_id> python cirr_test_submission.py --model_path checkpoints/your_model.pt --submission_name test
 ```
 
-### FashionIQ Inference
+### FashionIQ checkpoint-only evaluation
+
+This research baseline reads precomputed reasoning and region features. Use step 4 above for live Qwen validation.
 
 ```bash
 cd src
