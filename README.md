@@ -179,7 +179,7 @@ bash /workspace/MCoT-MVS-Online/server/run_section_3.sh stop
 
 `start` chờ vLLM và FastAPI, sau đó kiểm tra lấy token, tìm kiếm một ảnh và tìm kiếm batch qua loopback và qua HTTPS khi ngrok đã được cấu hình. Service và tunnel tiếp tục chạy sau khi đóng SSH. Log mặc định nằm trong `/workspace/mcot-results/section-3-*`.
 
-Đội backend dùng HTTPS base URL mà launcher in ra. Xem cách cấp token, gửi ảnh multipart, đọc kết quả và xử lý lỗi trong [Hướng dẫn tích hợp backend](server/BACKEND_INTEGRATION.md).
+Đội backend dùng HTTPS base URL mà launcher in ra. Xem cách cấp token, gửi ảnh multipart, đọc kết quả và xử lý lỗi trong [Hướng dẫn tích hợp backend](docs/BACKEND_INTEGRATION.md).
 
 Nếu đã có host `runpod` trong SSH config, chạy `ssh -N -L 8000:127.0.0.1:8000 runpod` từ máy cần gọi API. Giữ phiên SSH mở và gọi `http://127.0.0.1:8000` từ máy đó.
 
@@ -209,7 +209,7 @@ Khi benchmark kết thúc, dùng `bash /workspace/MCoT-MVS-Online/server/run_sec
 
 Benchmark nạp Qwen 3B GPTQ riêng cho phép đo một truy vấn, sau đó khởi động toàn pipeline với gallery Toptee tải từ Kaggle cho batch 1, 2, 4, 6 và 8. Mỗi batch có 2 lượt warm-up và 20 lượt đo. Phép đo Qwen riêng có 5 lượt sau warm-up. Trọng số tải về được dùng lại trên đĩa. Các lượt đo tắt prefix cache và cache tiền xử lý đa phương thức. Thời gian khởi động được ghi riêng.
 
-Kết quả launcher nằm trong `/workspace/mcot-results/section-5-*/pipeline-batch-*` theo mặc định. Dùng `table_4_6_qwen_vram.csv`, `table_4_7_stage_timing.csv` và `table_4_8_pipeline_latency.csv` khi `validation_report.json` ghi `status=ok`. Báo cáo lần chạy Toptee hiện có tại `/workspace/mcot-results/bao-cao-backend-benchmark-toptee-3b.md` trên Pod. CSV từng lượt, telemetry số token, log và mẫu NVML cho phép kiểm tra lượt OOM, timeout hoặc phản hồi chạm giới hạn token. VRAM đỉnh là giá trị cao nhất **quan sát được** khi lấy mẫu. Trong phép đo toàn pipeline, `gpu0_peak_mib` bao gồm cả Qwen, Segment và CIR.
+Kết quả launcher nằm trong `/workspace/mcot-results/section-5-*/pipeline-batch-*` theo mặc định. Dùng `table_4_6_qwen_vram.csv`, `table_4_7_stage_timing.csv` và `table_4_8_pipeline_latency.csv` khi `validation_report.json` ghi `status=ok`. Xem [báo cáo benchmark Toptee 3B](docs/BENCHMARK_REPORT.md) để đọc kết quả và đường dẫn tệp gốc trên Pod. CSV từng lượt, telemetry số token, log và mẫu NVML cho phép kiểm tra lượt OOM, timeout hoặc phản hồi chạm giới hạn token. VRAM đỉnh là giá trị cao nhất **quan sát được** khi lấy mẫu. Trong phép đo toàn pipeline, `gpu0_peak_mib` bao gồm cả Qwen, Segment và CIR.
 
 Launcher đặt ngân sách khởi điểm khoảng 12 GiB cho Qwen 3B GPTQ. Nếu vLLM báo thiếu KV cache khi khởi động, tăng dần `MCOT_VLLM_GPU_MEMORY_UTILIZATION`. Nếu backend hết VRAM khi xử lý ảnh, giảm batch hoặc giảm ngân sách vLLM sau khi kiểm tra khả năng chứa KV cache. Để đổi nhóm xử lý của service, chạy `stop` trước rồi dùng lệnh sau.
 
