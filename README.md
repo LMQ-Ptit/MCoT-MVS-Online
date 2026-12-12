@@ -15,7 +15,7 @@ Nhánh `quylm_server_gpu` chạy Qwen2.5-VL-3B GPTQ Int4, RAM++, Grounding DINO,
 | Công việc trước đây trên Kaggle | Lệnh trong Pod |
 | --- | --- |
 | `run_kaggle.ipynb` — search đơn và batch | `bash server/run_section_3.sh start` |
-| `run_validate_kaggle.ipynb` — Recall@10/50 | `bash server/run.sh validate dress shirt toptee` |
+| `run_validate_kaggle.ipynb` — Recall@10/50 | `bash server/run_section_4.sh` |
 | `benchmark_pipeline_batch_kaggle.ipynb` — toàn pipeline và bảng 4.6–4.8 | `bash server/run_section_5.sh` |
 | `benchmark_qwen_kaggle.ipynb` — so sánh 8 cấu hình Qwen | `bash server/run.sh bench-qwen` |
 
@@ -122,7 +122,7 @@ export PATH="$HOME/.local/bin:$PATH"
 Image cần chạy trên Linux x86_64 và nhận một GPU NVIDIA tương thích với hai môi trường bên dưới. Cấu hình mục tiêu là một GPU như L40S 48 GB. Nếu `nvidia-smi` hiện GPU Blackwell, chẳng hạn RTX 5090 hoặc RTX PRO 6000 Blackwell, stack service hiện tại cần được nâng cấp sang bộ PyTorch/vLLM tương thích Blackwell. [PyTorch về hỗ trợ Blackwell](https://pytorch.org/blog/pytorch-2-7/)
 
 ```bash
-bash server/setup.sh service
+bash /workspace/MCoT-MVS-Online/server/setup.sh service
 ```
 
 Chạy các lệnh tiếp theo từ thư mục gốc repo. Backend dùng PyTorch 2.3.1/cu121, vLLM 0.9.2 dùng PyTorch 2.7/cu126 trong môi trường riêng. Script chạy `pip check`, import và cấp phát một tensor CUDA để phát hiện lỗi cài đặt. Riêng benchmark tám model dùng thêm môi trường cu128 ở bước 6. Máy cần kết nối GitHub, PyPI, PyTorch và Hugging Face khi cài và nạp model lần đầu.
@@ -135,8 +135,8 @@ Script dùng KaggleHub để tải các dataset công khai trực tiếp và t�
 
 ```bash
 export MCOT_DATA_DIR="${MCOT_DATA_DIR:-/workspace/mcot-data}"
-bash server/setup.sh data
-bash server/setup.sh data --check
+bash /workspace/MCoT-MVS-Online/server/setup.sh data
+bash /workspace/MCoT-MVS-Online/server/setup.sh data --check
 ```
 
 Script tải dữ liệu từ bốn dataset bên dưới.
@@ -162,17 +162,24 @@ Service và benchmark toàn pipeline mặc định dùng **Toptee**. Launcher d�
 
 ### 3. Khởi động service và gọi từ backend
 
-Lưu `MCOT_SEARCH_API_KEY`, `MCOT_SEARCH_JWT_SECRET`, `NGROK_AUTHTOKEN` và `NGROK_DOMAIN` trong file Bash riêng quyền `600` ở `/workspace/.mcot-env`, hoặc cấp qua biến môi trường. Có thể chọn file ngoài repo khác qua `MCOT_ENV_FILE`. Backend dùng HTTPS base URL mà launcher in ra sau khi kiểm thử, và dùng cùng API key để gọi `/api/token`.
+Sau khi SSH vào Pod có gắn volume tại `/workspace`, có thể chạy các lệnh dưới đây từ bất kỳ thư mục nào. Launcher tự tìm repo và mặc định dùng các thư mục dữ liệu, cache và kết quả trên volume.
+
+Lưu `MCOT_SEARCH_API_KEY`, `MCOT_SEARCH_JWT_SECRET`, `NGROK_AUTHTOKEN` và `NGROK_DOMAIN` trong file Bash riêng quyền `600` ở `/workspace/.mcot-env`, hoặc cấp qua biến môi trường. Có thể chọn file ngoài repo khác qua `MCOT_ENV_FILE`.
 
 ```bash
-bash server/run_section_3.sh start
-bash server/run_section_3.sh status
-bash server/run_section_3.sh stop
+# Bật lại sau khi Start Pod, hoặc chạy lại để kiểm tra service đã bật.
+bash /workspace/MCoT-MVS-Online/server/run_section_3.sh start
+
+# Kiểm tra tiến trình và HTTPS base URL đã xác minh.
+bash /workspace/MCoT-MVS-Online/server/run_section_3.sh status
+
+# Dừng service và tunnel trước khi dùng GPU cho validation hoặc benchmark.
+bash /workspace/MCoT-MVS-Online/server/run_section_3.sh stop
 ```
 
-Launcher dùng ảnh thật từ split `val` để test lấy token, tìm kiếm một ảnh và batch hai ảnh. Khi có domain cố định và token, nó kiểm tra ba API qua cả loopback FastAPI và HTTPS ngrok. Log nằm trong thư mục `section-3-*` dưới `/workspace/mcot-results`. Header `Server-Timing` cho biết thời gian phía AI service theo mili giây.
+`start` chờ vLLM và FastAPI, sau đó kiểm tra lấy token, tìm kiếm một ảnh và tìm kiếm batch qua loopback và qua HTTPS khi ngrok đã được cấu hình. Service và tunnel tiếp tục chạy sau khi đóng SSH. Log mặc định nằm trong `/workspace/mcot-results/section-3-*`.
 
-Token có hiệu lực một giờ. Gửi tối đa 16 cặp trong một request, trường `images` và `texts` lặp theo cùng thứ tự. `processing_batch_size` trong JSON là kích thước nhóm thực tế sau khi áp dụng giới hạn server. Ví dụ với `MCOT_BATCH_SIZE=2`, một request 6 ảnh và `batch_size=6` được xử lý thành ba nhóm 2. Một Uvicorn worker giữ một bộ trọng số. Dùng lệnh `stop` ở trên để dừng các tiến trình của launcher.
+Đội backend dùng HTTPS base URL mà launcher in ra. Xem cách cấp token, gửi ảnh multipart, đọc kết quả và xử lý lỗi trong [Hướng dẫn tích hợp backend](server/BACKEND_INTEGRATION.md).
 
 Nếu đã có host `runpod` trong SSH config, chạy `ssh -N -L 8000:127.0.0.1:8000 runpod` từ máy cần gọi API. Giữ phiên SSH mở và gọi `http://127.0.0.1:8000` từ máy đó.
 
@@ -183,23 +190,31 @@ Nếu backend gọi qua HTTP proxy của Pod, nạp file cấu hình ở trên, 
 Dừng AI service trước khi validate để giải phóng GPU và cổng 8001. Validation khởi động vLLM cục bộ với Qwen 3B GPTQ Int4. Với mỗi truy vấn, nó gửi ảnh tham chiếu và mô tả chỉnh sửa cho Qwen để sinh mới `target`, `retained` và `deleted`. Validation yêu cầu vLLM sinh theo schema JSON. Đầu ra lỗi JSON làm lượt validate dừng để báo truy vấn lỗi. Segment tính đặc trưng vùng tại chỗ và CIR tạo vector cho các ảnh gallery từ dữ liệu FashionIQ.
 
 ```bash
-export MCOT_DATA_DIR="${MCOT_DATA_DIR:-/workspace/mcot-data}"
-bash server/run.sh validate dress shirt toptee --check-only
-bash server/run.sh validate dress shirt toptee --batch-size 4
+bash /workspace/MCoT-MVS-Online/server/run_section_3.sh stop
+bash /workspace/MCoT-MVS-Online/server/run_section_4.sh
 ```
 
-`--check-only` kiểm tra checkpoint và ảnh của split validation mà không khởi động GPU. Lần chạy thật ghi JSON từng danh mục cùng `fashioniq_recall.csv` vào thư mục `validate-*`. Khi so sánh kết quả, đọc cột `gallery` để chọn đúng giao thức `query_gallery` hay `split_gallery`. Ghi rõ điều kiện sinh suy luận trực tiếp và tính vùng tại chỗ khi đối chiếu với kết quả cũ dùng đặc trưng và đầu ra tính sẵn.
+Launcher chạy `--check-only` cho Dress, Shirt và Toptee trước khi chạy validation batch 4. Kiểm tra dữ liệu không khởi động GPU. Với mỗi danh mục qua kiểm tra, launcher chạy suy luận trực tiếp và ghi JSON cùng `fashioniq_recall.csv` trong cây `/workspace/mcot-results/section-4-*`. Khi so sánh kết quả, đọc cột `gallery` để chọn đúng giao thức `query_gallery` hay `split_gallery`. Ghi rõ điều kiện sinh suy luận trực tiếp và tính vùng tại chỗ khi đối chiếu với kết quả cũ dùng đặc trưng và đầu ra tính sẵn.
 
 ### 5. Benchmark pipeline, VRAM và độ trễ
 
-Dừng service trước khi đo. Chạy `bash server/run_section_5.sh` trên GPU trống. Benchmark nạp Qwen 3B GPTQ riêng cho phép đo một truy vấn, sau đó khởi động toàn pipeline với gallery Toptee tải từ Kaggle cho batch 1, 2, 4, 6 và 8. Mỗi batch có 2 lượt warm-up và 20 lượt đo. Phép đo Qwen riêng có 5 lượt sau warm-up. Trọng số tải về được dùng lại trên đĩa. Các lượt đo tắt prefix cache và cache tiền xử lý đa phương thức. Thời gian khởi động được ghi riêng.
-
-Kết quả launcher nằm trong `/workspace/mcot-results/section-5-*/pipeline-batch-*` theo mặc định. Dùng `table_4_6_qwen_vram.csv`, `table_4_7_stage_timing.csv` và `table_4_8_pipeline_latency.csv` khi `validation_report.json` ghi `status=ok`. CSV từng lượt, telemetry số token, log và mẫu NVML cho phép kiểm tra lượt OOM, timeout hoặc phản hồi chạm giới hạn token. VRAM đỉnh là giá trị cao nhất **quan sát được** khi lấy mẫu. Trong phép đo toàn pipeline, `gpu0_peak_mib` bao gồm cả Qwen, Segment và CIR.
-
-Launcher đặt ngân sách khởi điểm khoảng 12 GiB cho Qwen 3B GPTQ. Nếu vLLM báo thiếu KV cache khi khởi động, tăng dần `MCOT_VLLM_GPU_MEMORY_UTILIZATION`. Nếu backend hết VRAM khi xử lý ảnh, giảm batch hoặc giảm ngân sách vLLM sau khi kiểm tra khả năng chứa KV cache.
+Chạy benchmark khi GPU trống.
 
 ```bash
-MCOT_BATCH_SIZE=4 bash server/run.sh serve
+bash /workspace/MCoT-MVS-Online/server/run_section_3.sh stop
+bash /workspace/MCoT-MVS-Online/server/run_section_5.sh
+```
+
+Khi benchmark kết thúc, dùng `bash /workspace/MCoT-MVS-Online/server/run_section_3.sh start` để phục vụ backend trở lại.
+
+Benchmark nạp Qwen 3B GPTQ riêng cho phép đo một truy vấn, sau đó khởi động toàn pipeline với gallery Toptee tải từ Kaggle cho batch 1, 2, 4, 6 và 8. Mỗi batch có 2 lượt warm-up và 20 lượt đo. Phép đo Qwen riêng có 5 lượt sau warm-up. Trọng số tải về được dùng lại trên đĩa. Các lượt đo tắt prefix cache và cache tiền xử lý đa phương thức. Thời gian khởi động được ghi riêng.
+
+Kết quả launcher nằm trong `/workspace/mcot-results/section-5-*/pipeline-batch-*` theo mặc định. Dùng `table_4_6_qwen_vram.csv`, `table_4_7_stage_timing.csv` và `table_4_8_pipeline_latency.csv` khi `validation_report.json` ghi `status=ok`. Báo cáo lần chạy Toptee hiện có tại `/workspace/mcot-results/bao-cao-backend-benchmark-toptee-3b.md` trên Pod. CSV từng lượt, telemetry số token, log và mẫu NVML cho phép kiểm tra lượt OOM, timeout hoặc phản hồi chạm giới hạn token. VRAM đỉnh là giá trị cao nhất **quan sát được** khi lấy mẫu. Trong phép đo toàn pipeline, `gpu0_peak_mib` bao gồm cả Qwen, Segment và CIR.
+
+Launcher đặt ngân sách khởi điểm khoảng 12 GiB cho Qwen 3B GPTQ. Nếu vLLM báo thiếu KV cache khi khởi động, tăng dần `MCOT_VLLM_GPU_MEMORY_UTILIZATION`. Nếu backend hết VRAM khi xử lý ảnh, giảm batch hoặc giảm ngân sách vLLM sau khi kiểm tra khả năng chứa KV cache. Để đổi nhóm xử lý của service, chạy `stop` trước rồi dùng lệnh sau.
+
+```bash
+MCOT_BATCH_SIZE=4 bash /workspace/MCoT-MVS-Online/server/run_section_3.sh start
 ```
 
 ### 6. Benchmark Qwen và xuất JSON chấm ngữ nghĩa
