@@ -19,7 +19,7 @@ Nhánh `quylm_server_gpu` chạy Qwen2.5-VL-7B GPTQ Int4, RAM++, Grounding DINO,
 | `benchmark_pipeline_batch_kaggle.ipynb` — toàn pipeline và bảng 4.6–4.8 | `bash server/run.sh bench-pipeline` |
 | `benchmark_qwen_kaggle.ipynb` — so sánh 8 cấu hình Qwen | `bash server/run.sh bench-qwen` |
 
-### 1. Kết nối Pod và cài môi trường
+### 0. SSH vào Pod và mở Codex CLI
 
 Từ PowerShell trên Windows, chạy lệnh trong **RunPod → Pods → Connect → SSH over exposed TCP**. Nếu đã lưu host `runpod` trong SSH config, dùng lệnh dưới đây. Sau khi đăng nhập, chạy các lệnh Bash ở phần tiếp theo trong terminal của Pod. [Hướng dẫn SSH của RunPod](https://www.runpod.io/blog/how-to-connect-to-your-pod-with-ssh-and-move-files-with-scp-and-filezilla)
 
@@ -27,13 +27,72 @@ Từ PowerShell trên Windows, chạy lệnh trong **RunPod → Pods → Connect
 ssh runpod
 ```
 
-#### Kiểm tra thư mục và ổ đĩa trên Pod
+#### Cài Codex CLI vào volume
 
-Nếu prompt kết thúc bằng `:/#`, bạn đang ở thư mục gốc `/`. Dùng `pwd` để xem thư mục hiện tại và `cd /workspace` để vào thư mục làm việc.
+Trước khi cài, kiểm tra `/workspace` đã gắn Volume Disk hoặc Network Volume. Nếu kết quả vẫn là `TARGET /` và `FSTYPE overlay`, hãy gắn volume trước để bản cài được giữ lại khi Stop/Start Pod. [Lưu trữ trên RunPod](https://docs.runpod.io/pods/storage/types)
 
 ```bash
-pwd
-ls -la /workspace
+findmnt -T /workspace -o TARGET,SOURCE,FSTYPE
+```
+
+Chạy khối lệnh sau một lần trên Pod. Lệnh đặt bản cài, cấu hình, thông tin đăng nhập và phiên Codex trên volume. File môi trường nằm ngoài repo để có thể nạp lại từ một phiên SSH mới. Trên Network Volume, `TAR_OPTIONS=--no-same-owner` giúp bộ cài giải nén mà không khôi phục UID/GID từ gói tải về. [Cấu hình vị trí cài đặt Codex](https://learn.chatgpt.com/docs/config-file/environment-variables) · [Tùy chọn GNU tar](https://www.gnu.org/software/tar/manual/html_node/Option-Summary.html)
+
+```bash
+install -d -m 700 /workspace/.codex /workspace/.local/bin
+(
+    umask 077
+    cat > /workspace/.mcot-codex-env <<'EOF'
+export CODEX_HOME=/workspace/.codex
+export CODEX_INSTALL_DIR=/workspace/.local/bin
+export PATH="/workspace/.local/bin:$PATH"
+EOF
+    if [ ! -e /workspace/.codex/config.toml ]; then
+        printf '%s\n' 'cli_auth_credentials_store = "file"' > /workspace/.codex/config.toml
+    fi
+)
+source /workspace/.mcot-codex-env
+curl -fsSL https://chatgpt.com/codex/install.sh | TAR_OPTIONS=--no-same-owner sh
+codex --version
+```
+
+Bật **Device code login** trong phần bảo mật của tài khoản ChatGPT. Sau đó chạy lệnh đăng nhập trên Pod. Mở URL mà Codex in ra bằng trình duyệt trên máy Windows, đăng nhập và nhập mã một lần hiển thị trong terminal. Thư mục `/workspace/.codex` chứa thông tin đăng nhập, vì vậy hãy giữ nó trên volume riêng có quyền truy cập phù hợp. [Đăng nhập Codex trên máy chủ SSH](https://learn.chatgpt.com/docs/auth)
+
+```bash
+codex login --device-auth
+codex login status
+```
+
+Clone mã nguồn trong lần đầu. Nếu repo đã có, chuyển thẳng vào `/workspace/MCoT-MVS-Online` và chạy lệnh `codex` bên dưới.
+
+```bash
+cd /workspace
+git clone --branch quylm_server_gpu https://github.com/LMQ-Ptit/MCoT-MVS-Online.git
+cd /workspace/MCoT-MVS-Online
+codex --approve-for-me
+```
+
+Để Codex cài đặt và kiểm thử service, có thể gửi yêu cầu này:
+
+> Đọc README.md của repo này và thực hiện bước 1–3 để chạy AI service Dress. Kiểm tra GPU, mount và dung lượng trống của /workspace trước khi tải dữ liệu. Xác nhận API đơn và API batch trả kết quả. Bỏ qua bước 4–6.
+
+#### Mở lại Codex sau khi bật Pod
+
+SSH vào Pod có gắn lại cùng volume tại `/workspace`, rồi chạy:
+
+```bash
+source /workspace/.mcot-codex-env
+cd /workspace/MCoT-MVS-Online
+codex login status
+codex --approve-for-me resume --last
+```
+
+Dùng `codex --approve-for-me` nếu muốn mở phiên mới. Nếu thông tin đăng nhập hết hiệu lực, chạy lại `codex login --device-auth`. Nếu trước đó bạn cài Codex vào `/root`, bản trên volume khởi tạo vùng lưu riêng và sẽ có các phiên tạo từ lần cài này trở đi.
+
+### 1. Kiểm tra Pod và cài môi trường cho pipeline
+
+Kiểm tra mount và dung lượng của `/workspace` trong phiên SSH.
+
+```bash
 df -h / /workspace
 findmnt -T /workspace -o TARGET,SOURCE,FSTYPE
 nvidia-smi --query-gpu=index,name,driver_version,memory.total,compute_cap --format=csv
@@ -41,59 +100,15 @@ uname -m
 python3 --version
 ```
 
-Đọc cột `Avail` của dòng tương ứng với `/workspace`. Nếu `findmnt` trả về `TARGET /` và `FSTYPE overlay`, thì `/workspace` đang dùng chung ổ container với `/`. Ví dụ, với overlay 50 GiB, repo, môi trường Python, dữ liệu và cache sẽ cùng dùng phần dung lượng đó. Các dòng mount riêng của `/usr/bin/nvidia-smi` và `/etc/hosts` chỉ mô tả filesystem chứa phần được gắn vào những đường dẫn đó. Dùng kết quả kiểm tra ngay tại `/workspace` để quyết định dung lượng tải.
-
-Nếu cần giữ dữ liệu qua lần dừng hoặc khởi động lại Pod, dùng Volume Disk hoặc Network Volume gắn tại `/workspace` và xác nhận lại bằng hai lệnh kiểm tra ổ đĩa ở trên. Chừa chỗ cho cả gói tải về lẫn dữ liệu đang giải nén, bên cạnh các môi trường Python và cache mô hình. [Tùy chọn lưu trữ của RunPod](https://docs.runpod.io/pods/storage/types)
-
-Các bước dưới đây dùng `/workspace` làm thư mục làm việc.
-
-```bash
-cd /workspace
-export MCOT_DATA_DIR=/workspace/mcot-data
-export MCOT_RESULTS_DIR=/workspace/mcot-results
-export HF_HOME=/workspace/huggingface
-```
-
-Trên image Ubuntu/Debian, nếu thiếu công cụ hệ thống, chạy các lệnh sau với quyền root của container.
-
-```bash
-apt-get update
-apt-get install -y git curl jq unzip openssl build-essential python3 libgl1 libglib2.0-0
-```
-
-Clone mã nguồn từ `/workspace` trong lần đầu. Nếu repo đã có, chỉ cần chuyển thẳng vào thư mục `/workspace/MCoT-MVS-Online`.
-
-```bash
-cd /workspace
-git clone --branch quylm_server_gpu https://github.com/LMQ-Ptit/MCoT-MVS-Online.git
-cd MCoT-MVS-Online
-```
-
-#### Cài và đăng nhập Codex CLI trong Pod
-
-Chạy trình cài chính thức ngay trong phiên SSH. [Hướng dẫn cài Codex CLI](https://learn.chatgpt.com/docs/codex/cli)
-
-```bash
-curl -fsSL https://chatgpt.com/codex/install.sh | sh
-export PATH="$HOME/.local/bin:$PATH"
-codex --version
-```
-
-Bật **Device code login** trong phần bảo mật của tài khoản ChatGPT. Sau đó chạy lệnh đăng nhập trên Pod. Mở URL mà Codex in ra bằng trình duyệt trên máy Windows, đăng nhập và nhập mã một lần hiển thị trong terminal. [Đăng nhập Codex trên máy chủ SSH](https://learn.chatgpt.com/docs/auth)
-
-```bash
-codex login --device-auth
-codex login status
-```
-
-Mở Codex từ thư mục repo để làm việc trực tiếp trên Pod.
+Nếu `findmnt` trả về `TARGET /` và `FSTYPE overlay`, thì `/workspace` dùng chung ổ container với `/`. Dùng cột `Avail` của `/workspace` để tính chỗ cho gói tải về, dữ liệu giải nén, môi trường Python và cache mô hình. Dùng Volume Disk hoặc Network Volume gắn tại `/workspace` để giữ các tệp đó qua lần dừng hoặc khởi động lại Pod. [Tùy chọn lưu trữ của RunPod](https://docs.runpod.io/pods/storage/types)
 
 ```bash
 cd /workspace/MCoT-MVS-Online
-codex
+export MCOT_DATA_DIR=/workspace/mcot-data
+export MCOT_RESULTS_DIR=/workspace/mcot-results
+export HF_HOME=/workspace/huggingface
+export UV_PYTHON_INSTALL_DIR=/workspace/uv-python
 ```
-
-Nếu terminal SSH mới báo `codex: command not found`, chạy lại dòng `export PATH="$HOME/.local/bin:$PATH"`.
 
 #### Cài môi trường cho pipeline
 
@@ -191,7 +206,7 @@ bash server/run.sh validate dress shirt toptee --batch-size 4
 
 ### 5. Benchmark pipeline, VRAM và độ trễ
 
-Dừng service trước khi đo. Chạy `bash server/run.sh bench-pipeline` trên GPU trống. Benchmark nạp Qwen 7B GPTQ riêng cho phép đo một truy vấn, sau đó khởi động toàn pipeline với gallery Dress cho batch 1, 2, 4 và 6. Mỗi batch có 2 lượt warm-up và 20 lượt đo. Phép đo Qwen riêng có 5 lượt sau warm-up. Trọng số tải về được dùng lại trên đĩa. Các lượt đo tắt prefix cache và cache tiền xử lý đa phương thức. Thời gian khởi động được ghi riêng.
+Dừng service trước khi đo. Chạy `bash server/run.sh bench-pipeline` trên GPU trống. Benchmark nạp Qwen 7B GPTQ riêng cho phép đo một truy vấn, sau đó khởi động toàn pipeline với gallery Dress cho batch 1, 2, 4, 6 và 8. Mỗi batch có 2 lượt warm-up và 20 lượt đo. Phép đo Qwen riêng có 5 lượt sau warm-up. Trọng số tải về được dùng lại trên đĩa. Các lượt đo tắt prefix cache và cache tiền xử lý đa phương thức. Thời gian khởi động được ghi riêng.
 
 Kết quả nằm trong `$MCOT_RESULTS_DIR/pipeline-batch-*`, dưới `/workspace/mcot-results` nếu dùng cấu hình ở bước 1. Dùng `table_4_6_qwen_vram.csv`, `table_4_7_stage_timing.csv` và `table_4_8_pipeline_latency.csv` khi `validation_report.json` ghi `status=ok`. CSV từng lượt, telemetry số token, log và mẫu NVML cho phép kiểm tra lượt OOM, timeout hoặc phản hồi chạm giới hạn token. VRAM đỉnh là giá trị cao nhất **quan sát được** khi lấy mẫu. Trong phép đo toàn pipeline, `gpu0_peak_mib` bao gồm cả Qwen, Segment và CIR.
 

@@ -61,7 +61,7 @@ MODEL_CASES = [
     ("7b-gptq-int4", "hfl/Qwen2.5-VL-7B-Instruct-GPTQ-Int4"),
 ]
 MODEL_REVISIONS = {}  # Optional: copy model ID -> SHA from an earlier benchmark_config.json.
-BATCH_SIZES = (1, 2, 4, 6)
+BATCH_SIZES = (1, 2, 4, 6, 8)
 REPEATS = 20
 WARMUP_RUNS = 2
 QWEN_VRAM_REPEATS = 5
@@ -82,7 +82,7 @@ annotations = json.loads(caption_path.read_text(encoding="utf-8"))
 query_specs = [
     (f"dress-val-{index:04d}", f"{row['candidate']}.png",
      ". ".join(text.strip().rstrip(".") for text in row["captions"]) + ".")
-    for index, row in enumerate(annotations[:6], start=1)
+    for index, row in enumerate(annotations[:max(BATCH_SIZES)], start=1)
 ]
 qwen_probe_id = "dress-val-0001"
 qwen_probe_image = dataset_file(images_dir, "B005X4PL1G.png")
