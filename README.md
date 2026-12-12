@@ -10,13 +10,13 @@
 
 ## Chạy trên RunPod với một GPU
 
-Nhánh `quylm_server_gpu` chạy Qwen2.5-VL-7B GPTQ Int4, RAM++, Grounding DINO, SAM 2.1, OpenCLIP và CIR trên cùng thiết bị `cuda:0`. vLLM phục vụ Qwen qua cổng nội bộ 8001. FastAPI nạp các mô hình thị giác một lần và phục vụ cổng 8000. Gallery của danh mục đang chạy nằm trong RAM và được xếp hạng bằng CPU. Backend có thể gửi nhiều cặp ảnh–văn bản trong một request.
+Nhánh `quylm_server_gpu` chạy Qwen2.5-VL-3B GPTQ Int4, RAM++, Grounding DINO, SAM 2.1, OpenCLIP và CIR trên cùng thiết bị `cuda:0`. vLLM phục vụ Qwen qua cổng nội bộ 8001. FastAPI nạp các mô hình thị giác một lần và phục vụ cổng 8000. Gallery của danh mục đang chạy nằm trong RAM và được xếp hạng bằng CPU. Backend có thể gửi nhiều cặp ảnh–văn bản trong một request.
 
 | Công việc trước đây trên Kaggle | Lệnh trong Pod |
 | --- | --- |
-| `run_kaggle.ipynb` — search đơn và batch | `MCOT_CATEGORY=dress bash server/run.sh serve` |
+| `run_kaggle.ipynb` — search đơn và batch | `bash server/run_section_3.sh start` |
 | `run_validate_kaggle.ipynb` — Recall@10/50 | `bash server/run.sh validate dress shirt toptee` |
-| `benchmark_pipeline_batch_kaggle.ipynb` — toàn pipeline và bảng 4.6–4.8 | `bash server/run.sh bench-pipeline` |
+| `benchmark_pipeline_batch_kaggle.ipynb` — toàn pipeline và bảng 4.6–4.8 | `bash server/run_section_5.sh` |
 | `benchmark_qwen_kaggle.ipynb` — so sánh 8 cấu hình Qwen | `bash server/run.sh bench-qwen` |
 
 ### 0. SSH vào Pod và mở Codex CLI
@@ -73,7 +73,7 @@ codex --approve-for-me
 
 Để Codex cài đặt và kiểm thử service, có thể gửi yêu cầu này:
 
-> Đọc README.md của repo này và thực hiện bước 1–3 để chạy AI service Dress. Kiểm tra GPU, mount và dung lượng trống của /workspace trước khi tải dữ liệu. Xác nhận API đơn và API batch trả kết quả. Bỏ qua bước 4–6.
+> Đọc README.md của repo này và thực hiện bước 1–3 để chạy AI service Toptee. Kiểm tra GPU, mount và dung lượng trống của /workspace trước khi tải dữ liệu. Xác nhận API đơn và API batch trả kết quả. Bỏ qua bước 4–6.
 
 #### Mở lại Codex sau khi bật Pod
 
@@ -139,10 +139,11 @@ bash server/setup.sh data
 bash server/setup.sh data --check
 ```
 
-Script tải dữ liệu từ ba dataset bên dưới.
+Script tải dữ liệu từ bốn dataset bên dưới.
 
 - [Checkpoint CIR, RAM++ và SAM 2.1](https://www.kaggle.com/datasets/thichuy/mcot-mvs-weights-full)
 - [Vector gallery Dress](https://www.kaggle.com/datasets/thichuy/mcot-vectors)
+- [Vector gallery Toptee](https://www.kaggle.com/datasets/b22dckh099lngminhqu/mcot-vectors-toptee)
 - [Ảnh FashionIQ](https://www.kaggle.com/datasets/thichuy/fashion-iq-images)
 
 Script đưa các tệp về cấu trúc bên dưới và dùng lại dataset nếu đã tìm đủ tệp yêu cầu. Chế độ `--check` kiểm tra checkpoint, gallery và các ảnh trong bộ benchmark Qwen. Các model nền Qwen, OpenCLIP và Grounding DINO được nạp từ kho model khi chạy lần đầu.
@@ -154,47 +155,32 @@ Script đưa các tệp về cấu trúc bên dưới và dùng lại dataset n�
   mcot-mvs-weights-full/ram_plus_swin_large_14m.pth
   mcot-mvs-weights-full/sam2.1_hiera_large.pt
   mcot-vectors/gallery_dress_vectors.pt
+  mcot-vectors-toptee/gallery_toptee_vectors.pt
 ```
 
-Service và benchmark toàn pipeline mặc định dùng gallery **Dress**. Validation tính gallery theo từng danh mục từ ảnh FashionIQ và checkpoint tương ứng, nên hỗ trợ cả Dress, Shirt và Toptee.
+Service và benchmark toàn pipeline mặc định dùng **Toptee**. Launcher dùng gallery Toptee tải từ Kaggle và checkpoint `toptee.pt`. Lần đầu, launcher chuyển cách lưu ID sang định dạng backend đọc được, giữ nguyên ID và vector trong tệp Kaggle. Các lần sau dùng lại `gallery_toptee_vectors.runtime.pt` trên volume. Đặt `MCOT_CATEGORY=dress` để dùng gallery Dress tải từ Kaggle. Validation tính gallery theo từng danh mục và hỗ trợ Dress, Shirt và Toptee.
 
 ### 3. Khởi động service và gọi từ backend
 
-Tạo khóa một lần và lưu ở máy chủ. Chia sẻ riêng giá trị `MCOT_SEARCH_API_KEY` với backend. JWT secret chỉ cần ở phía AI service.
+Lưu `MCOT_SEARCH_API_KEY`, `MCOT_SEARCH_JWT_SECRET`, `NGROK_AUTHTOKEN` và `NGROK_DOMAIN` trong file Bash riêng quyền `600` ở `/workspace/.mcot-env`, hoặc cấp qua biến môi trường. Có thể chọn file ngoài repo khác qua `MCOT_ENV_FILE`. Backend dùng HTTPS base URL mà launcher in ra sau khi kiểm thử, và dùng cùng API key để gọi `/api/token`.
 
 ```bash
-if [ ! -e "$HOME/.mcot-keys" ]; then
-    (umask 077; printf 'export MCOT_SEARCH_API_KEY=%s\nexport MCOT_SEARCH_JWT_SECRET=%s\n' \
-        "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > "$HOME/.mcot-keys")
-fi
-source "$HOME/.mcot-keys"
-MCOT_CATEGORY=dress bash server/run.sh serve
+bash server/run_section_3.sh start
+bash server/run_section_3.sh status
+bash server/run_section_3.sh stop
 ```
 
-Sau khi log có `Application startup complete` của FastAPI trên cổng 8000, mở terminal thứ hai trong Pod và thử hai truy vấn Dress. Header `Server-Timing` cho biết thời gian phía AI service theo mili giây.
+Launcher dùng ảnh thật từ split `val` để test lấy token, tìm kiếm một ảnh và batch hai ảnh. Khi có domain cố định và token, nó kiểm tra ba API qua cả loopback FastAPI và HTTPS ngrok. Log nằm trong thư mục `section-3-*` dưới `/workspace/mcot-results`. Header `Server-Timing` cho biết thời gian phía AI service theo mili giây.
 
-```bash
-source "$HOME/.mcot-keys"
-base=http://127.0.0.1:8000
-img="${MCOT_DATA_DIR:-/workspace/mcot-data}/fashion-iq-images"
-token=$(curl -fsS -X POST "$base/api/token" -H "X-API-KEY: $MCOT_SEARCH_API_KEY" | jq -er .access_token)
-curl -fsS -D - "$base/api/list" -H "Authorization: Bearer $token" \
-    -F "image=@$img/B005X4PL1G.png" -F 'text=is shiny and silver with shorter sleeves. fit and flare.' -F top_k=5
-curl -fsS "$base/api/list/batch" -H "Authorization: Bearer $token" \
-    -F "images=@$img/B005X4PL1G.png" -F 'texts=is shiny and silver with shorter sleeves. fit and flare.' \
-    -F "images=@$img/B00896JPTE.png" -F 'texts=is longer and less casual and sleeveless. is a sleeveless black dress.' \
-    -F batch_size=2 -F top_k=5 | jq
-```
-
-Token có hiệu lực một giờ. Gửi tối đa 16 cặp trong một request, trường `images` và `texts` lặp theo cùng thứ tự. `processing_batch_size` trong JSON là kích thước nhóm thực tế sau khi áp dụng giới hạn server. Ví dụ với `MCOT_BATCH_SIZE=2`, một request 6 ảnh và `batch_size=6` được xử lý thành ba nhóm 2. Một Uvicorn worker giữ một bộ trọng số. Dùng Ctrl+C tại terminal chạy service để dừng cả FastAPI và vLLM.
+Token có hiệu lực một giờ. Gửi tối đa 16 cặp trong một request, trường `images` và `texts` lặp theo cùng thứ tự. `processing_batch_size` trong JSON là kích thước nhóm thực tế sau khi áp dụng giới hạn server. Ví dụ với `MCOT_BATCH_SIZE=2`, một request 6 ảnh và `batch_size=6` được xử lý thành ba nhóm 2. Một Uvicorn worker giữ một bộ trọng số. Dùng lệnh `stop` ở trên để dừng các tiến trình của launcher.
 
 Nếu đã có host `runpod` trong SSH config, chạy `ssh -N -L 8000:127.0.0.1:8000 runpod` từ máy cần gọi API. Giữ phiên SSH mở và gọi `http://127.0.0.1:8000` từ máy đó.
 
-Nếu backend gọi qua HTTP proxy của Pod, thêm **8000** vào danh sách HTTP ports và khởi động bằng `MCOT_CATEGORY=dress MCOT_BIND_HOST=0.0.0.0 bash server/run.sh serve`. Lấy URL HTTPS của cổng 8000 ở tab **Connect**, rồi dùng URL đó cho `/api/token`, `/api/list` và `/api/list/batch`. Cổng 8001 dành cho vLLM trên loopback. Khi mở terminal mới để chạy script, đặt lại ba biến đường dẫn `MCOT_DATA_DIR`, `MCOT_RESULTS_DIR` và `HF_HOME` từ bước 1. [Hướng dẫn mở cổng RunPod](https://docs.runpod.io/pods/configuration/expose-ports)
+Nếu backend gọi qua HTTP proxy của Pod, nạp file cấu hình ở trên, thêm **8000** vào danh sách HTTP ports và khởi động bằng `MCOT_BIND_HOST=0.0.0.0 bash server/run.sh serve`. Lấy URL HTTPS của cổng 8000 ở tab **Connect**, rồi dùng URL đó cho `/api/token`, `/api/list` và `/api/list/batch`. Cổng 8001 dành cho vLLM trên loopback. Khi mở terminal mới để chạy script, đặt lại ba biến đường dẫn `MCOT_DATA_DIR`, `MCOT_RESULTS_DIR` và `HF_HOME` từ bước 1. [Hướng dẫn mở cổng RunPod](https://docs.runpod.io/pods/configuration/expose-ports)
 
 ### 4. Đánh giá Recall trên FashionIQ
 
-Dừng AI service trước khi validate để giải phóng GPU và cổng 8001. Validation khởi động vLLM cục bộ với Qwen 7B GPTQ Int4. Với mỗi truy vấn, nó gửi ảnh tham chiếu và mô tả chỉnh sửa cho Qwen để sinh mới `target`, `retained` và `deleted`. Validation yêu cầu vLLM sinh theo schema JSON. Đầu ra lỗi JSON làm lượt validate dừng để báo truy vấn lỗi. Segment tính đặc trưng vùng tại chỗ và CIR tạo vector cho các ảnh gallery từ dữ liệu FashionIQ.
+Dừng AI service trước khi validate để giải phóng GPU và cổng 8001. Validation khởi động vLLM cục bộ với Qwen 3B GPTQ Int4. Với mỗi truy vấn, nó gửi ảnh tham chiếu và mô tả chỉnh sửa cho Qwen để sinh mới `target`, `retained` và `deleted`. Validation yêu cầu vLLM sinh theo schema JSON. Đầu ra lỗi JSON làm lượt validate dừng để báo truy vấn lỗi. Segment tính đặc trưng vùng tại chỗ và CIR tạo vector cho các ảnh gallery từ dữ liệu FashionIQ.
 
 ```bash
 export MCOT_DATA_DIR="${MCOT_DATA_DIR:-/workspace/mcot-data}"
@@ -206,11 +192,11 @@ bash server/run.sh validate dress shirt toptee --batch-size 4
 
 ### 5. Benchmark pipeline, VRAM và độ trễ
 
-Dừng service trước khi đo. Chạy `bash server/run.sh bench-pipeline` trên GPU trống. Benchmark nạp Qwen 7B GPTQ riêng cho phép đo một truy vấn, sau đó khởi động toàn pipeline với gallery Dress cho batch 1, 2, 4, 6 và 8. Mỗi batch có 2 lượt warm-up và 20 lượt đo. Phép đo Qwen riêng có 5 lượt sau warm-up. Trọng số tải về được dùng lại trên đĩa. Các lượt đo tắt prefix cache và cache tiền xử lý đa phương thức. Thời gian khởi động được ghi riêng.
+Dừng service trước khi đo. Chạy `bash server/run_section_5.sh` trên GPU trống. Benchmark nạp Qwen 3B GPTQ riêng cho phép đo một truy vấn, sau đó khởi động toàn pipeline với gallery Toptee tải từ Kaggle cho batch 1, 2, 4, 6 và 8. Mỗi batch có 2 lượt warm-up và 20 lượt đo. Phép đo Qwen riêng có 5 lượt sau warm-up. Trọng số tải về được dùng lại trên đĩa. Các lượt đo tắt prefix cache và cache tiền xử lý đa phương thức. Thời gian khởi động được ghi riêng.
 
-Kết quả nằm trong `$MCOT_RESULTS_DIR/pipeline-batch-*`, dưới `/workspace/mcot-results` nếu dùng cấu hình ở bước 1. Dùng `table_4_6_qwen_vram.csv`, `table_4_7_stage_timing.csv` và `table_4_8_pipeline_latency.csv` khi `validation_report.json` ghi `status=ok`. CSV từng lượt, telemetry số token, log và mẫu NVML cho phép kiểm tra lượt OOM, timeout hoặc phản hồi chạm giới hạn token. VRAM đỉnh là giá trị cao nhất **quan sát được** khi lấy mẫu. Trong phép đo toàn pipeline, `gpu0_peak_mib` bao gồm cả Qwen, Segment và CIR.
+Kết quả launcher nằm trong `/workspace/mcot-results/section-5-*/pipeline-batch-*` theo mặc định. Dùng `table_4_6_qwen_vram.csv`, `table_4_7_stage_timing.csv` và `table_4_8_pipeline_latency.csv` khi `validation_report.json` ghi `status=ok`. CSV từng lượt, telemetry số token, log và mẫu NVML cho phép kiểm tra lượt OOM, timeout hoặc phản hồi chạm giới hạn token. VRAM đỉnh là giá trị cao nhất **quan sát được** khi lấy mẫu. Trong phép đo toàn pipeline, `gpu0_peak_mib` bao gồm cả Qwen, Segment và CIR.
 
-Launcher đặt ngân sách khởi điểm khoảng 12 GiB cho Qwen 7B GPTQ. Nếu vLLM báo thiếu KV cache khi khởi động, tăng dần `MCOT_VLLM_GPU_MEMORY_UTILIZATION`. Nếu backend hết VRAM khi xử lý ảnh, giảm batch hoặc giảm ngân sách vLLM sau khi kiểm tra khả năng chứa KV cache.
+Launcher đặt ngân sách khởi điểm khoảng 12 GiB cho Qwen 3B GPTQ. Nếu vLLM báo thiếu KV cache khi khởi động, tăng dần `MCOT_VLLM_GPU_MEMORY_UTILIZATION`. Nếu backend hết VRAM khi xử lý ảnh, giảm batch hoặc giảm ngân sách vLLM sau khi kiểm tra khả năng chứa KV cache.
 
 ```bash
 MCOT_BATCH_SIZE=4 bash server/run.sh serve

@@ -55,10 +55,18 @@ for device in gpu_devices:
 
 images_dir = DATA / "fashion-iq-images"
 weights_dir = DATA / "mcot-mvs-weights-full"
-gallery_dir = DATA / "mcot-vectors"
-gallery_path = dataset_file(gallery_dir, "gallery_dress_vectors.pt")
+category = os.environ.get("MCOT_CATEGORY", "toptee")
+default_galleries = {
+    "dress": DATA / "mcot-vectors/gallery_dress_vectors.pt",
+    "toptee": DATA / "mcot-vectors-toptee/gallery_toptee_vectors.runtime.pt",
+}
+if category not in default_galleries:
+    raise ValueError("MCOT_CATEGORY must be dress or toptee.")
+gallery_path = Path(os.environ.get("MCOT_GALLERY_PATH", default_galleries[category]))
+if not gallery_path.is_file() or not gallery_path.stat().st_size:
+    raise FileNotFoundError(f"Missing gallery: {gallery_path}")
 MODEL_CASES = [
-    ("7b-gptq-int4", "hfl/Qwen2.5-VL-7B-Instruct-GPTQ-Int4"),
+    ("3b-gptq-int4", "hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4"),
 ]
 MODEL_REVISIONS = {}  # Optional: copy model ID -> SHA from an earlier benchmark_config.json.
 BATCH_SIZES = (1, 2, 4, 6, 8)
@@ -76,18 +84,15 @@ STARTUP_TIMEOUT_SECONDS = int(os.environ.get("MCOT_STARTUP_TIMEOUT", "1200"))
 REQUEST_TIMEOUT_SECONDS = 180
 VRAM_SAMPLE_SECONDS = 0.020
 
-# Benchmark the Dress gallery shipped in thichuy/mcot-vectors.
-caption_path = ROOT / "data/fiq/fashionIQ_dataset/captions/cap.dress.val.json"
+caption_path = ROOT / "data/fiq/fashionIQ_dataset/captions" / f"cap.{category}.val.json"
 annotations = json.loads(caption_path.read_text(encoding="utf-8"))
 query_specs = [
-    (f"dress-val-{index:04d}", f"{row['candidate']}.png",
+    (f"{category}-val-{index:04d}", f"{row['candidate']}.png",
      ". ".join(text.strip().rstrip(".") for text in row["captions"]) + ".")
     for index, row in enumerate(annotations[:max(BATCH_SIZES)], start=1)
 ]
-qwen_probe_id = "dress-val-0001"
-qwen_probe_image = dataset_file(images_dir, "B005X4PL1G.png")
-qwen_probe_text = "is shiny and silver with shorter sleeves. fit and flare."
 queries = [(query_id, dataset_file(images_dir, name), text) for query_id, name, text in query_specs]
+qwen_probe_id, qwen_probe_image, qwen_probe_text = queries[0]
 
 if not BATCH_SIZES or tuple(sorted(set(BATCH_SIZES))) != BATCH_SIZES:
     raise ValueError("Các mức batch phải tăng dần và không trùng.")
@@ -102,7 +107,7 @@ working_dir = Path(os.environ["MCOT_RESULTS_DIR"])
 required_weights = {
     "SAM2": "sam2.1_hiera_large.pt",
     "RAM++": "ram_plus_swin_large_14m.pth",
-    "CIR Dress": "dress.pt",
+    "CIR": f"{category}.pt",
 }
 weight_paths = {name: dataset_file(weights_dir, filename) for name, filename in required_weights.items()}
 for name, path in weight_paths.items():
@@ -134,7 +139,8 @@ import pynvml as nvml
 import requests
 
 base_url = "http://127.0.0.1:8000"
-vllm_url = "http://127.0.0.1:8001/v1"
+vllm_host = os.environ.get("MCOT_VLLM_HOST", "127.0.0.1")
+vllm_url = os.environ.get("MCOT_VLLM_LOCAL_URL", "http://127.0.0.1:8001/v1")
 repo_dir = ROOT
 backend_python = ROOT / ".venvs/backend/bin/python"
 vllm_python = ROOT / ".venvs/vllm/bin/python"
@@ -146,10 +152,11 @@ def write_json(path, data):
 
 
 def recheck_ports():
-    for port in (8000, 8001):
-        with socket.socket() as probe:
-            if probe.connect_ex(("127.0.0.1", port)) == 0:
-                raise RuntimeError(f"Cổng {port} đã được dùng. Dừng service đang chạy hoặc dùng phiên riêng.")
+    for host, port in (("127.0.0.1", 8000), (vllm_host, 8001)):
+        family = socket.AF_INET6 if ":" in host else socket.AF_INET
+        with socket.socket(family) as probe:
+            if probe.connect_ex((host, port)) == 0:
+                raise RuntimeError(f"Cổng {host}:{port} đã được dùng. Dừng service đang chạy hoặc dùng phiên riêng.")
 
 
 for required in (backend_python, vllm_python, backend_file, launcher):
@@ -253,10 +260,12 @@ metadata = {
     "backend_versions": backend_versions, "vllm_versions": vllm_versions,
     "gpu_info": gpu_devices, "gpu_uuids": gpu_uuids,
     "driver_version": nvml_text(nvml.nvmlSystemGetDriverVersion()),
+    "vllm_url": vllm_url,
     "kernel_nvml_package": package_versions(sys.executable, ("nvidia-ml-py",)),
     "placement": {"gpu0": "Qwen + Segment + CIR", "qwen_only": "gpu0"},
     "model_cases": [{"case": case, "model_id": model, "revision": revisions[model]} for case, model in MODEL_CASES],
     "checkpoints": {name: {"path": str(path), "bytes": path.stat().st_size} for name, path in weight_paths.items()},
+    "category": category, "query_split": "val",
     "gallery": {"path": str(gallery_path), "bytes": gallery_path.stat().st_size},
     "inputs": [
         {"query_id": qid, "image": name, "sha256": hashlib.sha256(content).hexdigest(), "text": text}
@@ -597,21 +606,22 @@ def candidate_env(folder, model_id, batch_size):
         (cache / part).mkdir(parents=True, exist_ok=True)
     env.update({
         "PYTHONPATH": "", "PYTHONUNBUFFERED": "1", "PYTHONNOUSERSITE": "1",
-        "CUDA_DEVICE_ORDER": "PCI_BUS_ID", "CUDA_VISIBLE_DEVICES": ",".join(gpu_uuids),
-        "MCOT_VLLM_GPU": gpu_uuids[0], "MCOT_BENCHMARK": "1",
+        # vLLM 0.9.2's NVML platform requires an integer device ordinal.
+        "CUDA_DEVICE_ORDER": "PCI_BUS_ID", "CUDA_VISIBLE_DEVICES": "0",
+        "MCOT_VLLM_GPU": "0", "MCOT_BENCHMARK": "1",
         "CUDA_CACHE_PATH": str(cache / "cuda"), "TRITON_CACHE_DIR": str(cache / "triton"),
         "VLLM_CACHE_ROOT": str(cache / "vllm"),
         "MCOT_BATCH_SIZE": str(batch_size), "MCOT_BENCHMARK_MAX_ITEMS": str(BATCH_SIZES[-1]),
         "MCOT_VLLM_GPU_MEMORY_UTILIZATION": str(VLLM_GPU_MEMORY_UTILIZATION),
         "MCOT_SEARCH_API_KEY": api_key, "MCOT_SEARCH_JWT_SECRET": jwt_secret,
-        "MCOT_CIR_CHECKPOINT": str(weight_paths["CIR Dress"]), "MCOT_GALLERY_PATH": str(gallery_path),
+        "MCOT_CIR_CHECKPOINT": str(weight_paths["CIR"]), "MCOT_GALLERY_PATH": str(gallery_path),
         "MCOT_VLLM_BASE_URL": vllm_url, "MCOT_VLLM_API_KEY": "EMPTY",
         "MCOT_MODEL_NAME": model_id, "MCOT_MODEL_REVISION": revisions[model_id],
         "MCOT_BENCHMARK_MAX_TOKENS": str(QWEN_MAX_TOKENS),
         "MCOT_BENCHMARK_TEMPERATURE": str(QWEN_TEMPERATURE), "MCOT_BENCHMARK_SEED": str(QWEN_SEED),
     })
     no_proxy = env.get("no_proxy") or env.get("NO_PROXY") or ""
-    env["no_proxy"] = env["NO_PROXY"] = ",".join(filter(None, (no_proxy, "localhost", "127.0.0.1")))
+    env["no_proxy"] = env["NO_PROXY"] = ",".join(filter(None, (no_proxy, "localhost", "127.0.0.1", "::1")))
     return env
 
 
@@ -754,9 +764,11 @@ def benchmark_candidate(case, model_id, batch_size=None):
     rows = qwen_rows if standalone else pipeline_rows
     measured, warmup = [], []
     timing, startup, startup_memory = {"phase": "vllm_startup"}, None, {}
-    ensure_idle_gpus()
-    recheck_ports()
     try:
+        timing["phase"] = "preflight"
+        ensure_idle_gpus()
+        recheck_ports()
+        timing["phase"] = "vllm_startup"
         with ExitStack() as processes, requests.Session() as session:
             session.trust_env = False
             startup, startup_memory = launch_candidate(
@@ -800,10 +812,7 @@ try:
         benchmark_candidate(case, model_id)
         for size in BATCH_SIZES:
             print(f"{case}: toàn pipeline, batch {size}", flush=True)
-            status = benchmark_candidate(case, model_id, size)
-            if status not in {"ok", "oom", "kv_cache_limit"} and summary_rows[-1]["phase"] in {"vllm_startup", "backend_startup"}:
-                print(f"Dừng các batch còn lại vì cấu hình không khởi động được. Log: {summary_rows[-1]['logs']}")
-                break
+            benchmark_candidate(case, model_id, size)
 finally:
     nvml.nvmlShutdown()
 

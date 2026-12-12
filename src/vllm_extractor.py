@@ -7,7 +7,7 @@ from typing import Union, Optional, Dict, Any
 from PIL import Image
 import torch
 
-DEFAULT_VLLM_MODEL = "hfl/Qwen2.5-VL-7B-Instruct-GPTQ-Int4"
+DEFAULT_VLLM_MODEL = "hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4"
 MAX_OUTPUT_TOKENS = 256
 OUTPUT_FIELDS = ("target", "retained", "deleted")
 

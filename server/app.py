@@ -14,7 +14,8 @@ from pathlib import Path
 from threading import Lock
 from time import perf_counter
 from urllib.error import URLError
-from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
+from urllib.request import ProxyHandler, Request, build_opener, urlopen
 
 import jwt
 import torch
@@ -27,7 +28,9 @@ for path in (REPO_DIR, REPO_DIR / "src", REPO_DIR / "segment"):
 
 from vllm_extractor import COT_SYSTEM_PROMPT, COT_USER_PROMPT_TEMPLATE, DEFAULT_VLLM_MODEL, MCoTExtractor
 
-DEFAULT_GALLERY = Path(os.environ.get("MCOT_DATA_DIR", Path.home() / "mcot-data")) / "mcot-vectors/gallery_dress_vectors.pt"
+DATA_DIR = Path(os.environ.get("MCOT_DATA_DIR", Path.home() / "mcot-data"))
+DEFAULT_GALLERY = DATA_DIR / "mcot-vectors-toptee/gallery_toptee_vectors.runtime.pt"
+DEFAULT_CHECKPOINT = DATA_DIR / "mcot-mvs-weights-full/toptee.pt"
 TOKEN_TTL = 3600
 MAX_BATCH_ITEMS = int(os.environ.get("MCOT_BENCHMARK_MAX_ITEMS", "16"))
 JWT_ALG = "HS256"
@@ -110,8 +113,11 @@ def load_mcot():
     api_base = os.environ.get("MCOT_VLLM_BASE_URL", "http://127.0.0.1:8001/v1").rstrip("/")
     api_key = os.environ.get("MCOT_VLLM_API_KEY", "EMPTY")
     request = Request(f"{api_base}/models", headers={"Authorization": f"Bearer {api_key}"})
+    open_models = urlopen
+    if urlsplit(api_base).hostname in {"localhost", "127.0.0.1", "::1"}:
+        open_models = build_opener(ProxyHandler({})).open
     try:
-        with urlopen(request, timeout=5) as response:
+        with open_models(request, timeout=5) as response:
             models = json.load(response)["data"]
     except (URLError, TimeoutError, ValueError, KeyError) as exc:
         raise RuntimeError(f"Cannot read models at {api_base}. Start vLLM before FastAPI.") from exc
@@ -149,7 +155,7 @@ async def lifespan(app):
         raise RuntimeError("Expose exactly one NVIDIA GPU with CUDA_VISIBLE_DEVICES.")
 
     gallery_path = Path(os.environ.get("MCOT_GALLERY_PATH", DEFAULT_GALLERY))
-    checkpoint_path = Path(os.environ.get("MCOT_CIR_CHECKPOINT", REPO_DIR / "src/checkpoints/dress.pt"))
+    checkpoint_path = Path(os.environ.get("MCOT_CIR_CHECKPOINT", DEFAULT_CHECKPOINT))
     for path in (gallery_path, checkpoint_path):
         if not path.is_file():
             raise FileNotFoundError(f"Required backend artifact is missing: {path}")
@@ -166,7 +172,7 @@ async def lifespan(app):
     print("[startup] Loading CIR on GPU 0", flush=True)
     app.state.cir = load_cir(checkpoint_path)
     print(f"[startup] Loading gallery {gallery_path.name}", flush=True)
-    gallery = torch.load(gallery_path, map_location="cpu")
+    gallery = torch.load(gallery_path, map_location="cpu", weights_only=gallery_path.name == "gallery_toptee_vectors.runtime.pt")
     app.state.gallery_features = gallery["features"].float()
     app.state.gallery_ids = gallery["ids"]
     if len(app.state.gallery_ids) == 0 or len(app.state.gallery_features) != len(app.state.gallery_ids):

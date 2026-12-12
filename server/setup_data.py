@@ -63,6 +63,7 @@ def main():
         ("thichuy/mcot-mvs-weights-full", ("dress.pt", "shirt.pt", "toptee.pt",
                                         "ram_plus_swin_large_14m.pth", "sam2.1_hiera_large.pt")),
         ("thichuy/mcot-vectors", ("gallery_dress_vectors.pt",)),
+        ("b22dckh099lngminhqu/mcot-vectors-toptee", ("gallery_toptee_vectors.pt",)),
         ("thichuy/fashion-iq-images", images),
     ]
     for slug, required in datasets:
