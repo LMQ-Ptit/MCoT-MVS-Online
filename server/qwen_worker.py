@@ -157,6 +157,11 @@ def main():
     spec = json.loads(config.read_text(encoding="utf-8"))
     if torch.cuda.device_count() < spec["gpus"]:
         raise RuntimeError(f'Need {spec["gpus"]} visible CUDA GPUs.')
+    expected_uuids = spec.get("gpu_uuids")
+    if expected_uuids is not None:
+        actual_uuids = [f"GPU-{torch.cuda.get_device_properties(i).uuid}" for i in range(spec["gpus"])]
+        if actual_uuids != expected_uuids:
+            raise RuntimeError(f"CUDA devices {actual_uuids} differ from NVML devices {expected_uuids}.")
     print(f'Resolving model files for {spec["model_id"]}', flush=True)
     started = perf_counter()
     model_path = snapshot_download(

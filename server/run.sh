@@ -9,7 +9,7 @@ backend="$PWD/.venvs/backend/bin/python"
 task="${1:-serve}"
 if [[ $# -gt 0 ]]; then shift; fi
 case "$task" in
-    bench-qwen) exec .venvs/qwen-bench/bin/python -u server/benchmark_qwen.py ;;
+    bench-qwen) exec "${MCOT_QWEN_ENV_DIR:-.venvs/qwen-bench}/bin/python" -u server/benchmark_qwen.py ;;
     validate)
         for option in "$@"; do
             if [[ "$option" == --check-only || "$option" == --help || "$option" == -h ]]; then

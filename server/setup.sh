@@ -5,12 +5,16 @@ export PYTHONNOUSERSITE=1 PYTHONPATH=""
 make_env() {
     local python_version="${2:-3.10}"
     local interpreter="python$python_version"
-    py="$PWD/.venvs/$1/bin/python"
+    local env_dir="$PWD/.venvs/$1"
+    if [[ "$1" == qwen-bench && -n ${MCOT_QWEN_ENV_DIR:-} ]]; then
+        env_dir="$MCOT_QWEN_ENV_DIR"
+    fi
+    py="$env_dir/bin/python"
     if [[ ! -x "$py" ]]; then
         if command -v "$interpreter" >/dev/null && "$interpreter" -c 'import ensurepip' >/dev/null 2>&1; then
-            "$interpreter" -m venv ".venvs/$1"
+            "$interpreter" -m venv "$env_dir"
         elif command -v uv >/dev/null; then
-            uv venv --python "$python_version" --seed ".venvs/$1"
+            uv venv --python "$python_version" --seed "$env_dir"
         else
             echo "Install Python $python_version with venv support, or install uv to provision it." >&2
             exit 1

@@ -1,0 +1,33 @@
+0, GPU-780f7a71-e2a5-7546-ec77-6978680eda9a, NVIDIA A40, 46068 MiB, 595.112.13
+KV cache cố định: 160 block × 16 token
+Thư mục kết quả: /workspace/mcot-results/qwen-tables-20261213-171831-V39EdR/qwen-benchmark-20261213-171831-772827
+Số truy vấn dùng chung cho các cấu hình: 9
+Đang chạy 3b-fp16
+3b-fp16 ok 1.105 giây
+Đang chạy 3b-nf4
+3b-nf4 ok 2.406 giây
+Đang chạy 3b-awq
+3b-awq ok 1.420 giây
+Đang chạy 3b-gptq
+3b-gptq ok 1.105 giây
+Đang chạy 7b-fp16
+7b-fp16 ok 1.380 giây
+Đang chạy 7b-nf4
+7b-nf4 ok 1.542 giây
+Đang chạy 7b-awq
+7b-awq ok 1.119 giây
+Đang chạy 7b-gptq
+7b-gptq ok 0.762 giây
+3b-fp16: 8530.19 MiB, 57 mẫu NVML
+3b-nf4: 3824.19 MiB, 167 mẫu NVML
+3b-awq: 4602.19 MiB, 77 mẫu NVML
+3b-gptq: 4586.19 MiB, 60 mẫu NVML
+7b-fp16: 17278.19 MiB, 69 mẫu NVML
+7b-nf4: 7672.19 MiB, 73 mẫu NVML
+7b-awq: 8272.19 MiB, 53 mẫu NVML
+7b-gptq: 8276.19 MiB, 36 mẫu NVML
+Bảng tổng hợp: /workspace/mcot-results/qwen-tables-20261213-171831-V39EdR/qwen-benchmark-20261213-171831-772827/qwen_inference_summary.csv
+Từng lần đo: /workspace/mcot-results/qwen-tables-20261213-171831-V39EdR/qwen-benchmark-20261213-171831-772827/qwen_inference_trials.csv
+JSON để chấm ngữ nghĩa: /workspace/mcot-results/qwen-tables-20261213-171831-V39EdR/qwen-benchmark-20261213-171831-772827/qwen_benchmark_results.json
+Bảng 4.9: /workspace/mcot-results/qwen-tables-20261213-171831-V39EdR/qwen-benchmark-20261213-171831-772827/table_4_9_qwen_latency.csv
+Bảng 4.10: /workspace/mcot-results/qwen-tables-20261213-171831-V39EdR/qwen-benchmark-20261213-171831-772827/table_4_10_qwen_vram.csv

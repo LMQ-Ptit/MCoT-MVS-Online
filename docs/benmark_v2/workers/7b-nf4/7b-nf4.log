@@ -1,0 +1,95 @@
+Resolving model files for Qwen/Qwen2.5-VL-7B-Instruct
+The image processor of type `Qwen2VLImageProcessor` is now loaded as a fast processor by default, even if the model checkpoint was saved with a slow processor. This is a breaking change and may produce slightly different outputs. To continue using the slow processor, instantiate this class with `use_fast=False`. Note that this behavior will be extended to all models in a future release.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+INFO 12-13 17:29:57 [__init__.py:216] Automatically detected platform cuda.
+Loading Qwen/Qwen2.5-VL-7B-Instruct with quantization=bitsandbytes, format=bitsandbytes
+INFO 12-13 17:29:59 [arg_utils.py:486] HF_HUB_OFFLINE is True, replace model_id [/tmp/mcot-qwen.lkkpmA/hf/hub/models--Qwen--Qwen2.5-VL-7B-Instruct/snapshots/cc594898137f460bfe9f0759e9844b3ce807cfb5] to model_path [/tmp/mcot-qwen.lkkpmA/hf/hub/models--Qwen--Qwen2.5-VL-7B-Instruct/snapshots/cc594898137f460bfe9f0759e9844b3ce807cfb5]
+INFO 12-13 17:29:59 [arg_utils.py:486] HF_HUB_OFFLINE is True, replace model_id [/tmp/mcot-qwen.lkkpmA/hf/hub/models--Qwen--Qwen2.5-VL-7B-Instruct/snapshots/cc594898137f460bfe9f0759e9844b3ce807cfb5] to model_path [/tmp/mcot-qwen.lkkpmA/hf/hub/models--Qwen--Qwen2.5-VL-7B-Instruct/snapshots/cc594898137f460bfe9f0759e9844b3ce807cfb5]
+INFO 12-13 17:29:59 [utils.py:328] non-default args: {'load_format': 'bitsandbytes', 'dtype': 'half', 'seed': 0, 'max_model_len': 2048, 'block_size': 16, 'enable_prefix_caching': False, 'max_num_seqs': 1, 'disable_log_stats': True, 'quantization': 'bitsandbytes', 'enforce_eager': True, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 262144}, 'mm_processor_cache_gb': 0, 'num_gpu_blocks_override': 160, 'generation_config': 'vllm', 'model': '/tmp/mcot-qwen.lkkpmA/hf/hub/models--Qwen--Qwen2.5-VL-7B-Instruct/snapshots/cc594898137f460bfe9f0759e9844b3ce807cfb5'}
+INFO 12-13 17:30:08 [__init__.py:742] Resolved architecture: Qwen2_5_VLForConditionalGeneration
+WARNING 12-13 17:30:08 [__init__.py:2767] Casting torch.bfloat16 to torch.float16.
+INFO 12-13 17:30:08 [__init__.py:1815] Using max model len 2048
+WARNING 12-13 17:30:08 [__init__.py:1217] bitsandbytes quantization is not fully optimized yet. The speed can be slower than non-quantized models.
+WARNING 12-13 17:30:08 [cuda.py:103] To see benefits of async output processing, enable CUDA graph. Since, enforce-eager is enabled, async output processor cannot be used
+WARNING 12-13 17:30:10 [_ipex_ops.py:16] Import error msg: No module named 'intel_extension_for_pytorch'
+INFO 12-13 17:30:10 [__init__.py:3400] Cudagraph is disabled under eager mode
+INFO 12-13 17:30:10 [llm_engine.py:221] Initializing a V0 LLM engine (v0.10.2) with config: model='/tmp/mcot-qwen.lkkpmA/hf/hub/models--Qwen--Qwen2.5-VL-7B-Instruct/snapshots/cc594898137f460bfe9f0759e9844b3ce807cfb5', speculative_config=None, tokenizer='/tmp/mcot-qwen.lkkpmA/hf/hub/models--Qwen--Qwen2.5-VL-7B-Instruct/snapshots/cc594898137f460bfe9f0759e9844b3ce807cfb5', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=2048, download_dir=None, load_format=bitsandbytes, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, disable_custom_all_reduce=False, quantization=bitsandbytes, enforce_eager=True, kv_cache_dtype=auto, device_config=cuda, decoding_config=DecodingConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_backend=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=0, served_model_name=/tmp/mcot-qwen.lkkpmA/hf/hub/models--Qwen--Qwen2.5-VL-7B-Instruct/snapshots/cc594898137f460bfe9f0759e9844b3ce807cfb5, enable_prefix_caching=False, chunked_prefill_enabled=False, use_async_output_proc=False, pooler_config=None, compilation_config={"level":0,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":null,"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"cudagraph_mode":0,"use_cudagraph":true,"cudagraph_num_of_warmups":0,"cudagraph_capture_sizes":[],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"pass_config":{},"max_capture_size":0,"local_cache_dir":null}, use_cached_outputs=False, 
+INFO 12-13 17:30:11 [cuda.py:388] Using XFormers backend.
+[W1213 17:30:12.543401118 ProcessGroupNCCL.cpp:981] Warning: TORCH_NCCL_AVOID_RECORD_STREAMS is the default now, this environment variable is thus deprecated. (function operator())
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+INFO 12-13 17:30:12 [parallel_state.py:1165] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+INFO 12-13 17:30:12 [model_runner.py:1051] Starting to load model /tmp/mcot-qwen.lkkpmA/hf/hub/models--Qwen--Qwen2.5-VL-7B-Instruct/snapshots/cc594898137f460bfe9f0759e9844b3ce807cfb5...
+INFO 12-13 17:30:12 [__init__.py:3400] Cudagraph is disabled under eager mode
+INFO 12-13 17:30:12 [bitsandbytes_loader.py:758] Loading weights with BitsAndBytes quantization. May take a while ...
+Loading safetensors checkpoint shards:   0% Completed | 0/5 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:  20% Completed | 1/5 [00:00<00:02,  1.90it/s]
+Loading safetensors checkpoint shards:  40% Completed | 2/5 [00:02<00:03,  1.14s/it]
+Loading safetensors checkpoint shards:  60% Completed | 3/5 [00:03<00:02,  1.36s/it]
+Loading safetensors checkpoint shards:  80% Completed | 4/5 [00:07<00:02,  2.18s/it]
+Loading safetensors checkpoint shards: 100% Completed | 5/5 [00:08<00:00,  1.96s/it]
+Loading safetensors checkpoint shards: 100% Completed | 5/5 [00:08<00:00,  1.75s/it]
+
+INFO 12-13 17:30:22 [model_runner.py:1083] Model loading took 5.9423 GiB and 9.145703 seconds
+INFO 12-13 17:30:27 [worker.py:290] Memory profiling takes 5.55 seconds
+INFO 12-13 17:30:27 [worker.py:290] the current vLLM instance can use total_gpu_memory (44.42GiB) x gpu_memory_utilization (0.90) = 39.98GiB
+INFO 12-13 17:30:27 [worker.py:290] model weights take 5.94GiB; non_torch_memory takes 0.07GiB; PyTorch activation peak memory takes 0.50GiB; the rest of the memory reserved for KV Cache is 33.48GiB.
+INFO 12-13 17:30:28 [llm_engine.py:409] Overriding num_gpu_blocks=39175 with num_gpu_blocks_override=160
+INFO 12-13 17:30:28 [executor_base.py:114] # cuda blocks: 160, # CPU blocks: 4681
+INFO 12-13 17:30:28 [executor_base.py:119] Maximum concurrency for 2048 tokens per request: 1.25x
+INFO 12-13 17:30:30 [worker.py:467] Free memory on device (44.16/44.42 GiB) on startup. Desired GPU memory utilization is (0.9, 39.98 GiB). Actual usage is 5.94 GiB for weight, 0.5 GiB for peak activation, 0.07 GiB for non-torch memory, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=35786388480` to fit into requested memory, or `--kv-cache-memory=40273048576` to fully utilize gpu memory. Current kv cache memory in use is 35943674880 bytes.
+INFO 12-13 17:30:30 [llm_engine.py:420] init engine (profile, create kv cache, warmup model) took 8.74 seconds
+INFO 12-13 17:30:30 [llm.py:295] Supported_tasks: ['generate']
+INFO 12-13 17:30:30 [__init__.py:36] No IOProcessor plugins requested by the model
+Warm-up 1: 9 queries
+dress-val-0001 | run 1: 1.542s | 43 tokens
+dress-val-0008 | run 1: 1.508s | 43 tokens
+dress-val-0013 | run 1: 1.350s | 37 tokens
+shirt-val-0001 | run 1: 1.559s | 42 tokens
+shirt-val-0002 | run 1: 1.782s | 46 tokens
+shirt-val-0015 | run 1: 1.848s | 45 tokens
+toptee-val-0003 | run 1: 1.486s | 37 tokens
+toptee-val-0005 | run 1: 1.539s | 41 tokens
+toptee-val-0009 | run 1: 1.440s | 35 tokens
+dress-val-0001 | run 2: 1.586s | 43 tokens
+dress-val-0008 | run 2: 1.597s | 43 tokens
+dress-val-0013 | run 2: 1.636s | 37 tokens
+shirt-val-0001 | run 2: 1.618s | 42 tokens
+shirt-val-0002 | run 2: 1.695s | 46 tokens
+shirt-val-0015 | run 2: 1.704s | 45 tokens
+toptee-val-0003 | run 2: 1.506s | 37 tokens
+toptee-val-0005 | run 2: 1.581s | 41 tokens
+toptee-val-0009 | run 2: 1.285s | 35 tokens
+dress-val-0001 | run 3: 1.530s | 43 tokens
+dress-val-0008 | run 3: 1.636s | 43 tokens
+dress-val-0013 | run 3: 1.301s | 37 tokens
+shirt-val-0001 | run 3: 1.487s | 42 tokens
+shirt-val-0002 | run 3: 1.552s | 46 tokens
+shirt-val-0015 | run 3: 1.648s | 45 tokens
+toptee-val-0003 | run 3: 1.550s | 37 tokens
+toptee-val-0005 | run 3: 1.613s | 41 tokens
+toptee-val-0009 | run 3: 1.494s | 35 tokens
+dress-val-0001 | run 4: 1.715s | 43 tokens
+dress-val-0008 | run 4: 1.567s | 43 tokens
+dress-val-0013 | run 4: 1.484s | 37 tokens
+shirt-val-0001 | run 4: 1.514s | 42 tokens
+shirt-val-0002 | run 4: 1.557s | 46 tokens
+shirt-val-0015 | run 4: 1.570s | 45 tokens
+toptee-val-0003 | run 4: 1.341s | 37 tokens
+toptee-val-0005 | run 4: 1.492s | 41 tokens
+toptee-val-0009 | run 4: 1.229s | 35 tokens
+dress-val-0001 | run 5: 1.528s | 43 tokens
+dress-val-0008 | run 5: 1.539s | 43 tokens
+dress-val-0013 | run 5: 1.301s | 37 tokens
+shirt-val-0001 | run 5: 1.574s | 42 tokens
+shirt-val-0002 | run 5: 1.848s | 46 tokens
+shirt-val-0015 | run 5: 1.623s | 45 tokens
+toptee-val-0003 | run 5: 1.316s | 37 tokens
+toptee-val-0005 | run 5: 1.436s | 41 tokens
+toptee-val-0009 | run 5: 1.229s | 35 tokens
+Measuring VRAM for one warmed-up inference: dress-val-0001
+[rank0]:[W1213 17:31:59.805986172 ProcessGroupNCCL.cpp:1538] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())

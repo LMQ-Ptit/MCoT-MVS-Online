@@ -30,7 +30,7 @@ if [[ -z "${MCOT_QUERY_FILE:-}" ]] && ! bash server/setup.sh data --check --imag
     bash server/setup.sh data --images-only
 fi
 
-python=.venvs/qwen-bench/bin/python
+python="${MCOT_QWEN_ENV_DIR:-.venvs/qwen-bench}/bin/python"
 if [[ ! -x $python ]] || ! "$python" -c '
 from importlib.metadata import version
 assert version("vllm").split("+")[0] == "0.10.2"

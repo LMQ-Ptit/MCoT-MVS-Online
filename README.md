@@ -227,7 +227,9 @@ MCOT_CASES=3b-gptq bash /workspace/MCoT-MVS-Online/server/run_qwen_tables.sh
 
 Chạy trên GPU trống. Launcher dùng lại môi trường và ảnh đã có trên Pod, hoặc cài môi trường benchmark và tải bộ ảnh FashionIQ từ Kaggle khi thiếu. Mặc định chạy 8 cấu hình 3B và 7B gồm FP16, NF4, AWQ và GPTQ. Mỗi cấu hình dùng một tiến trình trên GPU 0, gồm cả 7B FP16. Worker làm nóng từng truy vấn rồi đo 9 truy vấn dùng chung trong `server/queries.json`, mỗi truy vấn 5 lượt. Thời gian nạp model được tính từ snapshot đã tải về. Phép đo suy luận tắt prefix cache và cache tiền xử lý ảnh.
 
-Kết quả mặc định nằm trong `/workspace/mcot-results/qwen-tables-*/qwen-benchmark-*`.
+Đặt `MCOT_QWEN_ENV_DIR` và `HF_HOME` trước khi chạy để chọn ổ có đủ chỗ cho môi trường Python và checkpoint. Mặc định môi trường nằm ở `.venvs/qwen-bench`, cache model nằm ở `/workspace/huggingface`.
+
+Kết quả mặc định nằm trong `/workspace/mcot-results/qwen-tables-*/qwen-benchmark-*`. Xem [kết quả đã kiểm tra trên NVIDIA A40](docs/benmark_v2/README.md).
 
 | Tệp | Nội dung |
 | --- | --- |

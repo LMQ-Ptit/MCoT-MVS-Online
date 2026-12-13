@@ -1,15 +1,14 @@
 import os
 import subprocess
+import sys
 from datetime import datetime, timezone
 from importlib.metadata import version
 from math import ceil
 from pathlib import Path
 
 WORK_DIR = Path(os.environ["MCOT_RESULTS_DIR"])
-ENV_DIR = Path(__file__).resolve().parents[1] / ".venvs/qwen-bench"
 RUN_DIR = WORK_DIR / ("qwen-benchmark-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f"))
 RUN_DIR.mkdir(parents=True)
-PYTHON = ENV_DIR / "bin/python"
 
 IMAGES_DIR = Path(os.environ["MCOT_DATA_DIR"]) / "fashion-iq-images"
 DATA_PATH = os.environ.get("MCOT_QUERY_FILE")
@@ -267,15 +266,19 @@ def run_worker(case, spec, cache_dir):
     result_path = RUN_DIR / f"{name}.json"
     log_path = RUN_DIR / f"{name}.log"
     devices = gpu_ids[:spec["gpus"]]
-    config_path.write_text(json.dumps({**spec, "gpu_ids": devices}, ensure_ascii=False), encoding="utf-8")
+    config = {
+        **spec,
+        "gpu_ids": devices,
+        "gpu_uuids": [gpus_by_index[device]["uuid"] for device in devices],
+    }
+    config_path.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
     # Prevent a result from a previous attempt at this case from being reused after an error.
     result_path.unlink(missing_ok=True)
+    # vLLM 0.10.2 expects numeric indices when mapping CUDA devices to NVML.
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=",".join(devices),
                CUDA_DEVICE_ORDER="PCI_BUS_ID", VLLM_USE_V1="0", VLLM_ATTENTION_BACKEND="XFORMERS",
                VLLM_WORKER_MULTIPROC_METHOD="spawn", HF_HOME=cache_dir, PYTHONUNBUFFERED="1",
                HF_HUB_CACHE=str(Path(cache_dir) / "hub"), PYTHONNOUSERSITE="1")
-    # CUDA ordinals can differ from nvidia-smi indices on hosts with multiple cards.
-    env["CUDA_VISIBLE_DEVICES"] = ",".join(gpus_by_index[device]["uuid"] for device in devices)
     env["VLLM_CACHE_ROOT"] = str(RUN_DIR / "runtime-cache" / name / "vllm")
     env["TRITON_CACHE_DIR"] = str(RUN_DIR / "runtime-cache" / name / "triton")
     for key in ("PYTHONPATH", "TRANSFORMERS_CACHE", "HUGGINGFACE_HUB_CACHE", "HF_XET_CACHE", "VLLM_USE_TRITON_AWQ"):
@@ -286,7 +289,7 @@ def run_worker(case, spec, cache_dir):
     try:
         with log_path.open("w", encoding="utf-8") as log, monitor_vram(devices) as vram:
             process = subprocess.Popen(
-                [str(PYTHON), str(WORKER), str(config_path), str(result_path)],
+                [sys.executable, str(WORKER), str(config_path), str(result_path)],
                 cwd=WORK_DIR, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
             )
             try:
