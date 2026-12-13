@@ -53,7 +53,7 @@ qwen-bench)
     "$py" -m pip install --extra-index-url https://download.pytorch.org/whl/cu128 \
         'https://github.com/vllm-project/vllm/releases/download/v0.10.2/vllm-0.10.2-cp38-abi3-manylinux1_x86_64.whl#sha256=e0cba6110483d9bf25c4402d8655cf78d366dd13e4155210980cc3480ed98b7b' \
         torch==2.8.0+cu128 torchvision==0.23.0+cu128 torchaudio==2.8.0+cu128 \
-        xformers==0.0.32.post1 transformers==4.55.2 bitsandbytes==0.46.1 pandas
+        xformers==0.0.32.post1 transformers==4.55.2 bitsandbytes==0.46.1 nvidia-ml-py
     ;;
 *) echo "Usage: bash server/setup.sh {service|qwen-bench|data [--check]}" >&2; exit 2 ;;
 esac

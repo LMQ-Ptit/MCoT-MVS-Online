@@ -17,7 +17,7 @@ Nhánh `quylm_server_gpu` chạy Qwen2.5-VL-3B GPTQ Int4, RAM++, Grounding DINO,
 | `run_kaggle.ipynb` — search đơn và batch | `bash server/run_section_3.sh start` |
 | `run_validate_kaggle.ipynb` — Recall@10/50 | `bash server/run_section_4.sh` |
 | `benchmark_pipeline_batch_kaggle.ipynb` — toàn pipeline và bảng 4.6–4.8 | `bash server/run_section_5.sh` |
-| `benchmark_qwen_kaggle.ipynb` — so sánh 8 cấu hình Qwen | `bash server/run.sh bench-qwen` |
+| `benchmark_qwen_kaggle.ipynb` — so sánh 8 cấu hình Qwen, Bảng 4.9–4.10 | `bash server/run_qwen_tables.sh` |
 
 ### 0. SSH vào Pod và mở Codex CLI
 
@@ -220,14 +220,23 @@ MCOT_BATCH_SIZE=4 bash /workspace/MCoT-MVS-Online/server/run_section_3.sh start
 ### 6. Benchmark Qwen và xuất JSON chấm ngữ nghĩa
 
 ```bash
-bash server/setup.sh qwen-bench
-# Chỉ chạy một cấu hình để thử trước
-MCOT_CASES=7b-gptq bash server/run.sh bench-qwen
-# Chạy cả 3B và 7B, mỗi loại có FP16, NF4, AWQ, GPTQ
-bash server/run.sh bench-qwen
+bash /workspace/MCoT-MVS-Online/server/run_qwen_tables.sh
+# Chạy thử một cấu hình
+MCOT_CASES=3b-gptq bash /workspace/MCoT-MVS-Online/server/run_qwen_tables.sh
 ```
 
-Chạy riêng trên GPU trống. Mỗi cấu hình dùng một tiến trình, gồm cả 7B FP16 trên một GPU. Worker thực hiện warm-up rồi đo 9 query dùng chung trong `server/queries.json`, mỗi query 5 lượt. Trong thư mục `qwen-benchmark-*`, `qwen_benchmark_results.json` lưu đầu ra thô, JSON đã phân tích và trạng thái của từng model để chấm ngữ nghĩa. Hai CSV lưu số liệu tổng hợp và từng lượt. Khi đối chiếu số đo RunPod với Kaggle, ghi kèm loại GPU, kích thước batch và cấu hình cache của mỗi lượt chạy.
+Chạy trên GPU trống. Launcher dùng lại môi trường và ảnh đã có trên Pod, hoặc cài môi trường benchmark và tải bộ ảnh FashionIQ từ Kaggle khi thiếu. Mặc định chạy 8 cấu hình 3B và 7B gồm FP16, NF4, AWQ và GPTQ. Mỗi cấu hình dùng một tiến trình trên GPU 0, gồm cả 7B FP16. Worker làm nóng từng truy vấn rồi đo 9 truy vấn dùng chung trong `server/queries.json`, mỗi truy vấn 5 lượt. Thời gian nạp model được tính từ snapshot đã tải về. Phép đo suy luận tắt prefix cache và cache tiền xử lý ảnh.
+
+Kết quả mặc định nằm trong `/workspace/mcot-results/qwen-tables-*/qwen-benchmark-*`.
+
+| Tệp | Nội dung |
+| --- | --- |
+| `table_4_9_qwen_latency.csv` | Thời gian nạp, trung vị, trung bình, min, max, P95 theo hạng gần nhất, số token và token/giây. |
+| `table_4_10_qwen_vram.csv` | VRAM trước khi suy luận, đỉnh quan sát, mức tăng và số mẫu NVML của một truy vấn ở mỗi cấu hình. Các cấu hình dùng cùng ảnh và câu chỉnh sửa. |
+| `qwen_inference_trials.csv` | Số liệu của từng lượt đo độ trễ. |
+| `qwen_benchmark_results.json` | Cấu hình đo, câu trả lời thô và nội dung đã phân tích để chấm ngữ nghĩa. |
+
+Chỉ đưa các dòng có `status=ok` vào báo cáo. Launcher giữ các kết quả đã ghi và trả mã thoát lỗi khi có cấu hình hoặc phép đo VRAM thất bại. Xem log của cấu hình tương ứng trong thư mục kết quả. Số liệu VRAM cấp thiết bị bao gồm cả KV cache đã cấp phát.
 
 ## Installation (research code)
 

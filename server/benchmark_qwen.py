@@ -1,6 +1,8 @@
 import os
 import subprocess
 from datetime import datetime, timezone
+from importlib.metadata import version
+from math import ceil
 from pathlib import Path
 
 WORK_DIR = Path(os.environ["MCOT_RESULTS_DIR"])
@@ -32,9 +34,13 @@ cases = {
     "7b-gptq": ("hfl/Qwen2.5-VL-7B-Instruct-GPTQ-Int4", "vllm", "gptq", 1),
 }
 gpu_info = subprocess.check_output(
-    ["nvidia-smi", "--query-gpu=index,name,memory.total", "--format=csv,noheader"], text=True
+    ["nvidia-smi", "--query-gpu=index,uuid,name,memory.total,driver_version", "--format=csv,noheader"], text=True
 ).strip()
-gpu_ids = [row.split(",", 1)[0].strip() for row in gpu_info.splitlines()]
+gpus_by_index = {}
+for line in gpu_info.splitlines():
+    index, uuid, name, memory, driver = map(str.strip, line.split(","))
+    gpus_by_index[index] = {"uuid": uuid, "name": name, "memory_total": memory, "driver_version": driver}
+gpu_ids = list(gpus_by_index)
 visible_devices = os.environ.get("CUDA_VISIBLE_DEVICES")
 if visible_devices is not None:
     gpu_ids = [gpu for gpu in visible_devices.split(",") if gpu in gpu_ids]
@@ -119,20 +125,29 @@ from statistics import mean, median
 from threading import Event, Thread
 
 
-import pandas as pd
-
 WORKER = Path(__file__).with_name("qwen_worker.py")
 SUMMARY = RUN_DIR / "qwen_inference_summary.csv"
 TRIALS = RUN_DIR / "qwen_inference_trials.csv"
 RESULTS = RUN_DIR / "qwen_benchmark_results.json"
+TABLE_LATENCY = RUN_DIR / "table_4_9_qwen_latency.csv"
+TABLE_VRAM = RUN_DIR / "table_4_10_qwen_vram.csv"
+case_columns = ["case", "model_id", "model_revision", "runtime", "quantization", "gpus", "gpu_name", "awq_kernel"]
+latency_columns = [
+    *case_columns, "status", "query_count", "successful_trials", "snapshot_seconds", "load_seconds",
+    "median_seconds", "mean_seconds", "min_seconds", "max_seconds", "p95_seconds",
+    "median_output_tokens", "median_tokens_per_second", "hit_output_limit_count", "details",
+]
+vram_columns = [
+    *case_columns, "status", "infer_vram_query_id", "infer_vram_ready_mib", "infer_vram_peak_mib",
+    "infer_vram_peak_by_gpu_mib", "infer_vram_extra_mib", "infer_vram_samples", "infer_vram_output_tokens",
+    "model_weights_mib", "kv_cache_total_mib", "kv_cache_blocks_actual", "details",
+]
 summary_columns = [
-    "case", "model_id", "runtime", "quantization", "gpus", "awq_kernel", "status", "load_seconds",
-    "mean_seconds", "median_seconds", "min_seconds", "max_seconds",
-    "median_output_tokens", "median_tokens_per_second",
+    *latency_columns,
     "vram_baseline_mib", "vram_peak_mib", "vram_increase_mib", "vram_peak_by_gpu_mib", "vram_samples",
     "model_weights_mib", "kv_cache_total_mib", "kv_cache_blocks_actual", "vllm_memory_by_rank", "vllm_memory_error",
     "infer_vram_ready_mib", "infer_vram_peak_mib", "infer_vram_extra_mib", "infer_vram_peak_by_gpu_mib",
-    "infer_vram_samples", "infer_vram_output_tokens", "infer_vram_query_id", "query_count", "infer_vram_error", "details",
+    "infer_vram_samples", "infer_vram_output_tokens", "infer_vram_query_id", "infer_vram_error",
 ]
 trial_columns = ["case", "query_id", "trial", "seconds", "input_tokens", "output_tokens", "finish_reason", "parse_status"]
 selected_cases = [(case, spec) for case, spec in cases.items() if not SELECT_CASES or case in SELECT_CASES]
@@ -148,18 +163,42 @@ metadata = {
     "gpu_memory_utilization": GPU_MEMORY_UTILIZATION,
     "kv_cache_block_size": KV_CACHE_BLOCK_SIZE,
     "kv_cache_blocks": KV_CACHE_BLOCKS,
-    "vllm_version": "0.10.2",
+    "versions": {package: version(package) for package in ("vllm", "torch", "transformers", "bitsandbytes", "nvidia-ml-py")},
+    "vllm_version": version("vllm"),
+    "measurement": {
+        "load": "local snapshot; initialize processor and vLLM engine before benchmark warm-up",
+        "warmup": "one request per query on each warm-up pass",
+        "latency": "one synchronous vLLM generate call; prepared image and prompt; excludes parsing",
+        "p95": "nearest rank over all measured queries and repetitions",
+        "tokens_per_second": "median of per-trial output_tokens / seconds",
+        "temperature": 0.0,
+        "prefix_cache": False,
+        "multimodal_processor_cache": False,
+        "vram": "one additional inference of the first query after warm-up; NVML device memory",
+        "vram_sample_interval_seconds": 0.02,
+    },
     "available_gpus": gpu_info,
+    "gpu_info_by_index": gpus_by_index,
     "selected_gpu_ids": gpu_ids,
     "cases": dict(selected_cases),
 }
 (RUN_DIR / "run_config.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
 
 def write_csv(path, rows, fields):
-    with path.open("w", encoding="utf-8-sig", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields)
+    temporary = path.with_suffix(".tmp")
+    with temporary.open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
+    temporary.replace(path)
+
+
+def vram_table_row(row):
+    if row["status"] != "ok":
+        return row
+    if "infer_vram_peak_mib" not in row or row.get("infer_vram_error"):
+        return {**row, "status": "vram_error", "details": row.get("infer_vram_error") or "Missing NVML reading."}
+    return row
 
 VRAM_SAMPLE_INTERVAL_SECONDS = 0.5
 
@@ -235,6 +274,10 @@ def run_worker(case, spec, cache_dir):
                CUDA_DEVICE_ORDER="PCI_BUS_ID", VLLM_USE_V1="0", VLLM_ATTENTION_BACKEND="XFORMERS",
                VLLM_WORKER_MULTIPROC_METHOD="spawn", HF_HOME=cache_dir, PYTHONUNBUFFERED="1",
                HF_HUB_CACHE=str(Path(cache_dir) / "hub"), PYTHONNOUSERSITE="1")
+    # CUDA ordinals can differ from nvidia-smi indices on hosts with multiple cards.
+    env["CUDA_VISIBLE_DEVICES"] = ",".join(gpus_by_index[device]["uuid"] for device in devices)
+    env["VLLM_CACHE_ROOT"] = str(RUN_DIR / "runtime-cache" / name / "vllm")
+    env["TRITON_CACHE_DIR"] = str(RUN_DIR / "runtime-cache" / name / "triton")
     for key in ("PYTHONPATH", "TRANSFORMERS_CACHE", "HUGGINGFACE_HUB_CACHE", "HF_XET_CACHE", "VLLM_USE_TRITON_AWQ"):
         env.pop(key, None)
     if spec["awq_kernel"] is not None:
@@ -302,7 +345,8 @@ summary_rows, trial_rows = [], []
 cache_dir = os.environ["HF_HOME"]
 for case, (model_id, runtime, quantization, gpus) in selected_cases:
     row = {"case": case, "model_id": model_id, "runtime": runtime,
-           "quantization": quantization or "fp16", "gpus": gpus}
+           "quantization": quantization or "fp16", "gpus": gpus,
+           "gpu_name": " / ".join(gpus_by_index[device]["name"] for device in gpu_ids[:gpus])}
     responses = []
     print("Đang chạy", case, flush=True)
     if len(gpu_ids) < gpus:
@@ -328,9 +372,12 @@ for case, (model_id, runtime, quantization, gpus) in selected_cases:
             seconds = [sample["seconds"] for sample in samples]
             tokens = [sample["output_tokens"] for sample in samples]
             row.update(status="ok", awq_kernel=kernel, query_count=len(responses), load_seconds=result["load_seconds"],
+                       model_revision=result["model_revision"], snapshot_seconds=result["snapshot_seconds"],
+                       successful_trials=len(samples), p95_seconds=sorted(seconds)[ceil(.95 * len(seconds)) - 1],
                        mean_seconds=mean(seconds), median_seconds=median(seconds),
                        min_seconds=min(seconds), max_seconds=max(seconds),
                        median_output_tokens=median(tokens),
+                       hit_output_limit_count=sum(token_count >= MAX_NEW_TOKENS for token_count in tokens),
                        median_tokens_per_second=median(t / s for t, s in zip(tokens, seconds)))
             trial_rows.extend({"case": case, **{key: sample[key] for key in trial_columns[1:]}}
                               for sample in samples)
@@ -343,26 +390,22 @@ for case, (model_id, runtime, quantization, gpus) in selected_cases:
     save_results(results_payload)
     write_csv(SUMMARY, summary_rows, summary_columns)
     write_csv(TRIALS, trial_rows, trial_columns)
+    write_csv(TABLE_LATENCY, summary_rows, latency_columns)
+    write_csv(TABLE_VRAM, [vram_table_row(result_row) for result_row in summary_rows], vram_columns)
     result_text = f"{row['median_seconds']:.3f} giây" if row["status"] == "ok" else row["details"]
     print(case, row["status"], result_text, flush=True)
 
-report = pd.read_csv(SUMMARY)
-print(report[["case", "runtime", "gpus", "awq_kernel", "status", "query_count", "load_seconds", "median_seconds", "mean_seconds",
-                "min_seconds", "max_seconds", "median_output_tokens", "median_tokens_per_second",
-                "vram_baseline_mib", "vram_peak_mib", "vram_increase_mib", "vram_peak_by_gpu_mib"]].round(3))
-failed = report[report["status"] != "ok"]
-if not failed.empty:
-    print(failed[["case", "status", "details"]])
-print("Trọng số, KV cache và VRAM khi suy luận đúng một mẫu (MiB)")
-print(report[["case", "gpus", "status", "kv_cache_blocks_actual", "model_weights_mib",
-                "kv_cache_total_mib", "infer_vram_peak_mib", "vllm_memory_error"]].round(2))
-print("Chi tiết phép đo VRAM một mẫu")
-print(report[["case", "gpus", "status", "infer_vram_query_id", "infer_vram_ready_mib", "infer_vram_peak_mib",
-                "infer_vram_extra_mib", "infer_vram_peak_by_gpu_mib", "infer_vram_samples",
-                "infer_vram_output_tokens", "infer_vram_error"]])
+vram_rows = [vram_table_row(row) for row in summary_rows]
+for row in vram_rows:
+    if row["status"] == "ok":
+        print(f"{row['case']}: {row['infer_vram_peak_mib']:.2f} MiB, {row['infer_vram_samples']} mẫu NVML")
+    else:
+        print(f"{row['case']}: {row['status']} | {row.get('details', '')}")
 print("Bảng tổng hợp:", SUMMARY)
 print("Từng lần đo:", TRIALS)
 print("JSON để chấm ngữ nghĩa:", RESULTS)
+print("Bảng 4.9:", TABLE_LATENCY)
+print("Bảng 4.10:", TABLE_VRAM)
 
-if not failed.empty:
+if any(row["status"] != "ok" for row in vram_rows):
     raise SystemExit(1)

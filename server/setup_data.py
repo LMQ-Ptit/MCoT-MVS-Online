@@ -55,16 +55,18 @@ def prepare_dataset(root, slug, required, check_only):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check local files without downloading.")
+    parser.add_argument("--images-only", action="store_true", help="Prepare only the FashionIQ image dataset.")
     args = parser.parse_args()
     root = Path(os.environ.get("MCOT_DATA_DIR", Path.home() / "mcot-data")).expanduser()
     queries = json.loads(Path(__file__).with_name("queries.json").read_text(encoding="utf-8"))["queries"]
     images = sorted({f"{query[field]}.png" for query in queries for field in ("candidate", "target")})
-    datasets = [
+    image_dataset = ("thichuy/fashion-iq-images", images)
+    datasets = [image_dataset] if args.images_only else [
         ("thichuy/mcot-mvs-weights-full", ("dress.pt", "shirt.pt", "toptee.pt",
                                         "ram_plus_swin_large_14m.pth", "sam2.1_hiera_large.pt")),
         ("thichuy/mcot-vectors", ("gallery_dress_vectors.pt",)),
         ("b22dckh099lngminhqu/mcot-vectors-toptee", ("gallery_toptee_vectors.pt",)),
-        ("thichuy/fashion-iq-images", images),
+        image_dataset,
     ]
     for slug, required in datasets:
         try:
