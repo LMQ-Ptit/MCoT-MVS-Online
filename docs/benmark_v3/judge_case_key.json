@@ -1,0 +1,290 @@
+{
+  "S001": {
+    "case": "7b-fp16",
+    "query_id": "toptee-val-0009"
+  },
+  "S002": {
+    "case": "3b-nf4",
+    "query_id": "toptee-val-0005"
+  },
+  "S003": {
+    "case": "7b-nf4",
+    "query_id": "toptee-val-0009"
+  },
+  "S004": {
+    "case": "3b-gptq",
+    "query_id": "dress-val-0001"
+  },
+  "S005": {
+    "case": "3b-nf4",
+    "query_id": "shirt-val-0002"
+  },
+  "S006": {
+    "case": "3b-fp16",
+    "query_id": "toptee-val-0005"
+  },
+  "S007": {
+    "case": "3b-gptq",
+    "query_id": "shirt-val-0002"
+  },
+  "S008": {
+    "case": "3b-gptq",
+    "query_id": "toptee-val-0003"
+  },
+  "S009": {
+    "case": "3b-nf4",
+    "query_id": "dress-val-0008"
+  },
+  "S010": {
+    "case": "3b-nf4",
+    "query_id": "dress-val-0013"
+  },
+  "S011": {
+    "case": "3b-fp16",
+    "query_id": "dress-val-0001"
+  },
+  "S012": {
+    "case": "3b-awq",
+    "query_id": "toptee-val-0005"
+  },
+  "S013": {
+    "case": "7b-nf4",
+    "query_id": "dress-val-0013"
+  },
+  "S014": {
+    "case": "3b-fp16",
+    "query_id": "shirt-val-0002"
+  },
+  "S015": {
+    "case": "7b-nf4",
+    "query_id": "shirt-val-0002"
+  },
+  "S016": {
+    "case": "7b-awq",
+    "query_id": "toptee-val-0009"
+  },
+  "S017": {
+    "case": "7b-fp16",
+    "query_id": "shirt-val-0015"
+  },
+  "S018": {
+    "case": "7b-awq",
+    "query_id": "shirt-val-0002"
+  },
+  "S019": {
+    "case": "7b-fp16",
+    "query_id": "shirt-val-0002"
+  },
+  "S020": {
+    "case": "7b-fp16",
+    "query_id": "dress-val-0013"
+  },
+  "S021": {
+    "case": "7b-awq",
+    "query_id": "dress-val-0013"
+  },
+  "S022": {
+    "case": "7b-nf4",
+    "query_id": "shirt-val-0001"
+  },
+  "S023": {
+    "case": "7b-nf4",
+    "query_id": "toptee-val-0003"
+  },
+  "S024": {
+    "case": "3b-awq",
+    "query_id": "shirt-val-0002"
+  },
+  "S025": {
+    "case": "3b-nf4",
+    "query_id": "shirt-val-0001"
+  },
+  "S026": {
+    "case": "3b-nf4",
+    "query_id": "toptee-val-0003"
+  },
+  "S027": {
+    "case": "3b-nf4",
+    "query_id": "toptee-val-0009"
+  },
+  "S028": {
+    "case": "7b-nf4",
+    "query_id": "shirt-val-0015"
+  },
+  "S029": {
+    "case": "3b-gptq",
+    "query_id": "shirt-val-0001"
+  },
+  "S030": {
+    "case": "3b-fp16",
+    "query_id": "shirt-val-0001"
+  },
+  "S031": {
+    "case": "7b-gptq",
+    "query_id": "toptee-val-0009"
+  },
+  "S032": {
+    "case": "3b-awq",
+    "query_id": "shirt-val-0001"
+  },
+  "S033": {
+    "case": "3b-gptq",
+    "query_id": "toptee-val-0005"
+  },
+  "S034": {
+    "case": "7b-gptq",
+    "query_id": "shirt-val-0015"
+  },
+  "S035": {
+    "case": "7b-gptq",
+    "query_id": "shirt-val-0001"
+  },
+  "S036": {
+    "case": "7b-awq",
+    "query_id": "shirt-val-0001"
+  },
+  "S037": {
+    "case": "3b-gptq",
+    "query_id": "dress-val-0013"
+  },
+  "S038": {
+    "case": "7b-gptq",
+    "query_id": "shirt-val-0002"
+  },
+  "S039": {
+    "case": "3b-awq",
+    "query_id": "toptee-val-0009"
+  },
+  "S040": {
+    "case": "7b-nf4",
+    "query_id": "dress-val-0001"
+  },
+  "S041": {
+    "case": "7b-gptq",
+    "query_id": "dress-val-0001"
+  },
+  "S042": {
+    "case": "3b-awq",
+    "query_id": "dress-val-0013"
+  },
+  "S043": {
+    "case": "3b-gptq",
+    "query_id": "toptee-val-0009"
+  },
+  "S044": {
+    "case": "7b-fp16",
+    "query_id": "toptee-val-0005"
+  },
+  "S045": {
+    "case": "3b-fp16",
+    "query_id": "toptee-val-0003"
+  },
+  "S046": {
+    "case": "7b-awq",
+    "query_id": "toptee-val-0003"
+  },
+  "S047": {
+    "case": "7b-fp16",
+    "query_id": "dress-val-0008"
+  },
+  "S048": {
+    "case": "7b-gptq",
+    "query_id": "toptee-val-0005"
+  },
+  "S049": {
+    "case": "3b-fp16",
+    "query_id": "dress-val-0013"
+  },
+  "S050": {
+    "case": "7b-gptq",
+    "query_id": "dress-val-0013"
+  },
+  "S051": {
+    "case": "7b-fp16",
+    "query_id": "shirt-val-0001"
+  },
+  "S052": {
+    "case": "3b-awq",
+    "query_id": "shirt-val-0015"
+  },
+  "S053": {
+    "case": "3b-awq",
+    "query_id": "dress-val-0008"
+  },
+  "S054": {
+    "case": "3b-gptq",
+    "query_id": "shirt-val-0015"
+  },
+  "S055": {
+    "case": "3b-nf4",
+    "query_id": "shirt-val-0015"
+  },
+  "S056": {
+    "case": "7b-awq",
+    "query_id": "dress-val-0008"
+  },
+  "S057": {
+    "case": "3b-fp16",
+    "query_id": "toptee-val-0009"
+  },
+  "S058": {
+    "case": "7b-awq",
+    "query_id": "toptee-val-0005"
+  },
+  "S059": {
+    "case": "3b-fp16",
+    "query_id": "dress-val-0008"
+  },
+  "S060": {
+    "case": "7b-fp16",
+    "query_id": "toptee-val-0003"
+  },
+  "S061": {
+    "case": "7b-gptq",
+    "query_id": "toptee-val-0003"
+  },
+  "S062": {
+    "case": "7b-nf4",
+    "query_id": "toptee-val-0005"
+  },
+  "S063": {
+    "case": "7b-gptq",
+    "query_id": "dress-val-0008"
+  },
+  "S064": {
+    "case": "3b-fp16",
+    "query_id": "shirt-val-0015"
+  },
+  "S065": {
+    "case": "7b-nf4",
+    "query_id": "dress-val-0008"
+  },
+  "S066": {
+    "case": "3b-awq",
+    "query_id": "dress-val-0001"
+  },
+  "S067": {
+    "case": "3b-gptq",
+    "query_id": "dress-val-0008"
+  },
+  "S068": {
+    "case": "7b-awq",
+    "query_id": "dress-val-0001"
+  },
+  "S069": {
+    "case": "3b-awq",
+    "query_id": "toptee-val-0003"
+  },
+  "S070": {
+    "case": "7b-fp16",
+    "query_id": "dress-val-0001"
+  },
+  "S071": {
+    "case": "3b-nf4",
+    "query_id": "dress-val-0001"
+  },
+  "S072": {
+    "case": "7b-awq",
+    "query_id": "shirt-val-0015"
+  }
+}

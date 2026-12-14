@@ -1,0 +1,96 @@
+{
+  "dataset": "FashionIQ",
+  "split": "validation",
+  "images_dir": "/workspace/mcot-data/fashion-iq-images",
+  "query_count": 9,
+  "warmup_runs": 1,
+  "repeats": 5,
+  "vram_repeats_per_query": 3,
+  "max_new_tokens": 256,
+  "max_model_len": 2048,
+  "gpu_memory_utilization": 0.9,
+  "kv_cache_block_size": 16,
+  "kv_cache_blocks": 160,
+  "versions": {
+    "vllm": "0.10.2",
+    "torch": "2.8.0+cu128",
+    "transformers": "4.55.2",
+    "bitsandbytes": "0.46.1",
+    "nvidia-ml-py": "13.620.70"
+  },
+  "vllm_version": "0.10.2",
+  "measurement": {
+    "load": "local snapshot; initialize processor and vLLM engine before benchmark warm-up",
+    "warmup": "one request per query on each warm-up pass",
+    "latency": "one synchronous vLLM generate call; prepared image and prompt; excludes parsing",
+    "p95": "nearest rank over all measured queries and repetitions",
+    "tokens_per_second": "median of per-trial output_tokens / seconds",
+    "temperature": 0.0,
+    "prefix_cache": false,
+    "multimodal_processor_cache": false,
+    "vram": "separate single-request window for each query and VRAM repetition; NVML device memory",
+    "vram_sample_interval_seconds": 0.02
+  },
+  "available_gpus": "0, GPU-b41a5ed2-8778-d33c-d39a-056caada0530, NVIDIA A40, 49140 MiB, 595.112.07",
+  "gpu_info_by_index": {
+    "0": {
+      "uuid": "GPU-b41a5ed2-8778-d33c-d39a-056caada0530",
+      "name": "NVIDIA A40",
+      "memory_total": "49140 MiB",
+      "driver_version": "595.112.07"
+    }
+  },
+  "selected_gpu_ids": [
+    "0"
+  ],
+  "cases": {
+    "3b-fp16": [
+      "Qwen/Qwen2.5-VL-3B-Instruct",
+      "vllm",
+      null,
+      1
+    ],
+    "3b-nf4": [
+      "Qwen/Qwen2.5-VL-3B-Instruct",
+      "vllm",
+      "nf4",
+      1
+    ],
+    "3b-awq": [
+      "Qwen/Qwen2.5-VL-3B-Instruct-AWQ",
+      "vllm",
+      "awq",
+      1
+    ],
+    "3b-gptq": [
+      "hfl/Qwen2.5-VL-3B-Instruct-GPTQ-Int4",
+      "vllm",
+      "gptq",
+      1
+    ],
+    "7b-fp16": [
+      "Qwen/Qwen2.5-VL-7B-Instruct",
+      "vllm",
+      null,
+      1
+    ],
+    "7b-nf4": [
+      "Qwen/Qwen2.5-VL-7B-Instruct",
+      "vllm",
+      "nf4",
+      1
+    ],
+    "7b-awq": [
+      "Qwen/Qwen2.5-VL-7B-Instruct-AWQ",
+      "vllm",
+      "awq",
+      1
+    ],
+    "7b-gptq": [
+      "hfl/Qwen2.5-VL-7B-Instruct-GPTQ-Int4",
+      "vllm",
+      "gptq",
+      1
+    ]
+  }
+}

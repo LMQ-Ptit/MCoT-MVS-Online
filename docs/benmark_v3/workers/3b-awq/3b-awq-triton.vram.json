@@ -1,0 +1,7 @@
+{
+  "vram_baseline_mib": 0,
+  "vram_peak_mib": 4067,
+  "vram_increase_mib": 4067,
+  "vram_peak_by_gpu_mib": "{\"0\": 4067}",
+  "vram_samples": 332
+}

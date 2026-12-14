@@ -1,0 +1,18 @@
+name, memory.total [MiB], driver_version
+NVIDIA A40, 49140 MiB, 595.112.07
+OK /workspace/mcot-data/fashion-iq-images
+Using CPython 3.10.22
+Creating virtual environment with seed packages at: /tmp/mcot-qwen-v3/env
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+ + packaging==26.4
+ + pip==26.3.1
+ + setuptools==84.2.1
+ + wheel==0.48.0
+Activate with: source /tmp/mcot-qwen-v3/env/bin/activate
+
+[notice] A new release of pip is available: 24.3.1 -> 26.3.1
+[notice] To update, run: /tmp/mcot-qwen-v3/env/bin/python -m pip install --upgrade pip
+No broken requirements found.
+0.10.2 2.8.0+cu128 tensor([1.], device='cuda:0')

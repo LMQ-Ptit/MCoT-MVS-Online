@@ -1,0 +1,411 @@
+{
+  "queries": {
+    "dress-val-0001": {
+      "query_text": "is shiny and silver with shorter sleeves. fit and flare.",
+      "reference_image": "images/dress-val-0001-reference.png",
+      "target_image": "images/dress-val-0001-target.png"
+    },
+    "dress-val-0008": {
+      "query_text": "is longer and less casual and sleeveless. is a sleeveless black dress.",
+      "reference_image": "images/dress-val-0008-reference.png",
+      "target_image": "images/dress-val-0008-target.png"
+    },
+    "dress-val-0013": {
+      "query_text": "is white with black polka dots. is not see through.",
+      "reference_image": "images/dress-val-0013-reference.png",
+      "target_image": "images/dress-val-0013-target.png"
+    },
+    "shirt-val-0001": {
+      "query_text": "is solid white. is a lighter color.",
+      "reference_image": "images/shirt-val-0001-reference.png",
+      "target_image": "images/shirt-val-0001-target.png"
+    },
+    "shirt-val-0002": {
+      "query_text": "is green with a four leaf clover. is green and has no text.",
+      "reference_image": "images/shirt-val-0002-reference.png",
+      "target_image": "images/shirt-val-0002-target.png"
+    },
+    "shirt-val-0015": {
+      "query_text": "red and grey stripes. has longer sleeves and is a full button up.",
+      "reference_image": "images/shirt-val-0015-reference.png",
+      "target_image": "images/shirt-val-0015-target.png"
+    },
+    "toptee-val-0003": {
+      "query_text": "is yellow with fringe. is yellow with shorter sleeves.",
+      "reference_image": "images/toptee-val-0003-reference.png",
+      "target_image": "images/toptee-val-0003-target.png"
+    },
+    "toptee-val-0005": {
+      "query_text": "has longer lace sleeves in white. Is longer sleeved.",
+      "reference_image": "images/toptee-val-0005-reference.png",
+      "target_image": "images/toptee-val-0005-target.png"
+    },
+    "toptee-val-0009": {
+      "query_text": "has a black color and no v-neck. is darker and has a higher neckline.",
+      "reference_image": "images/toptee-val-0009-reference.png",
+      "target_image": "images/toptee-val-0009-target.png"
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "S001",
+      "query_id": "toptee-val-0009",
+      "raw_response": "{\n  \"target\": \"black t-shirt with short sleeves\",\n  \"retained\": \"sleeves, short\",\n  \"deleted\": \"v-neck, color, neckline\"\n}"
+    },
+    {
+      "sample_id": "S002",
+      "query_id": "toptee-val-0005",
+      "raw_response": "{\n  \"target\": \"A woman wearing a white and black striped tank top with lace sleeves.\",\n  \"retained\": \"Striped pattern, sleeveless, casual style\",\n  \"deleted\": \"Black lace sleeves, longer sleeves\"\n}"
+    },
+    {
+      "sample_id": "S003",
+      "query_id": "toptee-val-0009",
+      "raw_response": "{\n  \"target\": \"black t-shirt with short sleeves\",\n  \"retained\": \"sleeves\",\n  \"deleted\": \"v-neck, color\"\n}"
+    },
+    {
+      "sample_id": "S004",
+      "query_id": "dress-val-0001",
+      "raw_response": "{\n  \"target\": \"A shiny silver dress with shorter sleeves and a fit and flare silhouette.\",\n  \"retained\": \"Blue and white floral pattern, three-quarter sleeves, fit and flare silhouette, v-neck, knee-length, high heels\",\n  \"deleted\": \"Shiny silver color, shorter sleeves, fit and flare silhouette\"\n}"
+    },
+    {
+      "sample_id": "S005",
+      "query_id": "shirt-val-0002",
+      "raw_response": "{\n  \"target\": \"A blue t-shirt with the text 'SUPER DAD!' in white.\",\n  \"retained\": \"Blue color, short sleeves, crew neck, plain t-shirt style.\",\n  \"deleted\": \"Green color, four-leaf clover, text 'SUPER DAD!'\"\n}"
+    },
+    {
+      "sample_id": "S006",
+      "query_id": "toptee-val-0005",
+      "raw_response": "{\n  \"target\": \"A woman wearing a white and black striped tank top with white lace sleeves and blue jeans.\",\n  \"retained\": \"Striped pattern, sleeveless, casual style, blue jeans\",\n  \"deleted\": \"Black lace sleeves, white lace sleeves, black and white color scheme\"\n}"
+    },
+    {
+      "sample_id": "S007",
+      "query_id": "shirt-val-0002",
+      "raw_response": "{\n  \"target\": \"A blue T-shirt with a white text 'SUPER DAD!' on it.\",\n  \"retained\": \"Blue color, short sleeves, crew neck, plain design, text in white color\",\n  \"deleted\": \"Green color, four leaf clover, no text\"\n}"
+    },
+    {
+      "sample_id": "S008",
+      "query_id": "toptee-val-0003",
+      "raw_response": "{\n  \"target\": \"yellow with shorter sleeves\",\n  \"retained\": \"round neck, long sleeves, loose fit, leopard print hem\",\n  \"deleted\": \"gray color, longer sleeves, leopard print pattern on the sleeves\"\n}"
+    },
+    {
+      "sample_id": "S009",
+      "query_id": "dress-val-0008",
+      "raw_response": "{\n  \"target\": \"a sleeveless black dress with a skull design on the front\",\n  \"retained\": \"black color, skull design, sleeveless\",\n  \"deleted\": \"sleeves, casual style\"\n}"
+    },
+    {
+      "sample_id": "S010",
+      "query_id": "dress-val-0013",
+      "raw_response": "{\n  \"target\": \"black sleeveless dress with white polka dots\",\n  \"retained\": \"black color, sleeveless, high-low hem\",\n  \"deleted\": \"white color, polka dots, see-through\"\n}"
+    },
+    {
+      "sample_id": "S011",
+      "query_id": "dress-val-0001",
+      "raw_response": "{\n  \"target\": \"Shiny silver dress with shorter sleeves and fit and flare silhouette\",\n  \"retained\": \"Blue and white floral pattern, V-neck, 3/4 sleeves, knee-length\",\n  \"deleted\": \"Shiny silver, shorter sleeves, fit and flare silhouette\"\n}"
+    },
+    {
+      "sample_id": "S012",
+      "query_id": "toptee-val-0005",
+      "raw_response": "{\n  \"target\": \"longer lace sleeves in white\",\n  \"retained\": \"striped tank top, black and white color, ruched straps\",\n  \"deleted\": \"lace sleeves, black and white color, ruched straps\"\n}"
+    },
+    {
+      "sample_id": "S013",
+      "query_id": "dress-val-0013",
+      "raw_response": "{\n  \"target\": \"White dress with black polka dots\",\n  \"retained\": \"color, style\",\n  \"deleted\": \"black dress, see-through\"\n}"
+    },
+    {
+      "sample_id": "S014",
+      "query_id": "shirt-val-0002",
+      "raw_response": "{\n  \"target\": \"green t-shirt with a four leaf clover\",\n  \"retained\": \"blue t-shirt, short sleeves, crew neck\",\n  \"deleted\": \"text, white color, super dad design\"\n}"
+    },
+    {
+      "sample_id": "S015",
+      "query_id": "shirt-val-0002",
+      "raw_response": "{\n  \"target\": \"Green t-shirt with a four-leaf clover.\",\n  \"retained\": \"sleeves, style\",\n  \"deleted\": \"blue color, 'SUPER DAD!' text\"\n}"
+    },
+    {
+      "sample_id": "S016",
+      "query_id": "toptee-val-0009",
+      "raw_response": "{\n  \"target\": \"Woman wearing a black, short-sleeved, high-necked shirt.\",\n  \"retained\": \"short-sleeved, high-necked\",\n  \"deleted\": \"blue, v-neck\"\n}"
+    },
+    {
+      "sample_id": "S017",
+      "query_id": "shirt-val-0015",
+      "raw_response": "{\n  \"target\": \"Red and grey striped, full button-up, longer sleeves.\",\n  \"retained\": \"button-up, sleeves, style\",\n  \"deleted\": \"grey stripes, short sleeves\"\n}"
+    },
+    {
+      "sample_id": "S018",
+      "query_id": "shirt-val-0002",
+      "raw_response": "{\n  \"target\": \"Green t-shirt with four leaf clover.\",\n  \"retained\": \"sleeves, style\",\n  \"deleted\": \"blue color, text 'SUPER DAD!'\"\n}"
+    },
+    {
+      "sample_id": "S019",
+      "query_id": "shirt-val-0002",
+      "raw_response": "{\n  \"target\": \"Green t-shirt with four leaf clover.\",\n  \"retained\": \"sleeves, style\",\n  \"deleted\": \"blue color, text 'SUPER DAD!'\"\n}"
+    },
+    {
+      "sample_id": "S020",
+      "query_id": "dress-val-0013",
+      "raw_response": "{\n  \"target\": \"White polka dot dress, solid black sleeves\",\n  \"retained\": \"sleeveless, layered\",\n  \"deleted\": \"black, see-through\"\n}"
+    },
+    {
+      "sample_id": "S021",
+      "query_id": "dress-val-0013",
+      "raw_response": "{\n  \"target\": \"White polka dot dress\",\n  \"retained\": \"dress style, no sleeves\",\n  \"deleted\": \"black color, see-through fabric\"\n}"
+    },
+    {
+      "sample_id": "S022",
+      "query_id": "shirt-val-0001",
+      "raw_response": "{\n  \"target\": \"Lighter red t-shirt with graphic design\",\n  \"retained\": \"T-shirt, sleeves, style, graphic design\",\n  \"deleted\": \"Original red color\"\n}"
+    },
+    {
+      "sample_id": "S023",
+      "query_id": "toptee-val-0003",
+      "raw_response": "{\n  \"target\": \"Yellow fringe blouse with shorter sleeves\",\n  \"retained\": \"fringe\",\n  \"deleted\": \"gray, leopard print, long sleeves\"\n}"
+    },
+    {
+      "sample_id": "S024",
+      "query_id": "shirt-val-0002",
+      "raw_response": "{\n  \"target\": \"green t-shirt with a four leaf clover\",\n  \"retained\": \"green color, short sleeves, crew neck\",\n  \"deleted\": \"text, blue color, super dad design\"\n}"
+    },
+    {
+      "sample_id": "S025",
+      "query_id": "shirt-val-0001",
+      "raw_response": "{\n  \"target\": \"solid white, lighter color\",\n  \"retained\": \"solid color, short sleeves, crew neck\",\n  \"deleted\": \"red, short sleeves, crew neck\"\n}"
+    },
+    {
+      "sample_id": "S026",
+      "query_id": "toptee-val-0003",
+      "raw_response": "{\n  \"target\": \"Yellow blouse with fringe and shorter sleeves\",\n  \"retained\": \"Round neckline, long sleeves, loose fit, dark gray color\",\n  \"deleted\": \"Leopard print, long sleeves, loose fit, dark gray color\"\n}"
+    },
+    {
+      "sample_id": "S027",
+      "query_id": "toptee-val-0009",
+      "raw_response": "{\n  \"target\": \"A woman wearing a black v-neck t-shirt with a higher neckline.\",\n  \"retained\": \"Blue color, short sleeves, v-neck style\",\n  \"deleted\": \"Blue color, short sleeves, v-neck style\"\n}"
+    },
+    {
+      "sample_id": "S028",
+      "query_id": "shirt-val-0015",
+      "raw_response": "{\n  \"target\": \"Red and grey striped, full button-up shirt with longer sleeves.\",\n  \"retained\": \"Full button-up, longer sleeves.\",\n  \"deleted\": \"Grey color, short sleeves.\"\n}"
+    },
+    {
+      "sample_id": "S029",
+      "query_id": "shirt-val-0001",
+      "raw_response": "{\n  \"target\": \"solid white, lighter color t-shirt\",\n  \"retained\": \"solid color, short sleeves, casual style\",\n  \"deleted\": \"red, pattern, long sleeves, casual style\"\n}"
+    },
+    {
+      "sample_id": "S030",
+      "query_id": "shirt-val-0001",
+      "raw_response": "{\n  \"target\": \"solid white, lighter color\",\n  \"retained\": \"red, short sleeves, crew neck, graphic design\",\n  \"deleted\": \"heathered texture, dark color, graphic design\"\n}"
+    },
+    {
+      "sample_id": "S031",
+      "query_id": "toptee-val-0009",
+      "raw_response": "{\n  \"target\": \"Black t-shirt with short sleeves and high neckline\",\n  \"retained\": \"sleeves, neckline\",\n  \"deleted\": \"v-neck, color\"\n}"
+    },
+    {
+      "sample_id": "S032",
+      "query_id": "shirt-val-0001",
+      "raw_response": "{\n  \"target\": \"solid white, lighter color\",\n  \"retained\": \"solid color, short sleeves, casual style\",\n  \"deleted\": \"red, patterned design, long sleeves\"\n}"
+    },
+    {
+      "sample_id": "S033",
+      "query_id": "toptee-val-0005",
+      "raw_response": "{\n  \"target\": \"A woman wearing a white lace sleeve tank top with jeans.\",\n  \"retained\": \"Striped tank top, white lace sleeves, woman wearing jeans, casual style\",\n  \"deleted\": \"Black lace sleeves, black and white striped pattern, black lace trim, black lace trim on the back, black lace trim on the sleeves\"\n}"
+    },
+    {
+      "sample_id": "S034",
+      "query_id": "shirt-val-0015",
+      "raw_response": "{\n  \"target\": \"Red and grey striped, full button-up, longer sleeves\",\n  \"retained\": \"button-up, longer sleeves\",\n  \"deleted\": \"gray, short sleeves\"\n}"
+    },
+    {
+      "sample_id": "S035",
+      "query_id": "shirt-val-0001",
+      "raw_response": "{\n  \"target\": \"Light red t-shirt with a lighter design.\",\n  \"retained\": \"sleeves, style, design.\",\n  \"deleted\": \"solid white color.\"\n}"
+    },
+    {
+      "sample_id": "S036",
+      "query_id": "shirt-val-0001",
+      "raw_response": "{\n  \"target\": \"Red t-shirt with lighter design.\",\n  \"retained\": \"T-shirt, short sleeves, design.\",\n  \"deleted\": \"Solid white color.\"\n}"
+    },
+    {
+      "sample_id": "S037",
+      "query_id": "dress-val-0013",
+      "raw_response": "{\n  \"target\": \"black sleeveless dress with a high-low hem\",\n  \"retained\": \"black color, sleeveless, high-low hem\",\n  \"deleted\": \"white color, black polka dots, see-through\"\n}"
+    },
+    {
+      "sample_id": "S038",
+      "query_id": "shirt-val-0002",
+      "raw_response": "{\n  \"target\": \"Green t-shirt with four leaf clover\",\n  \"retained\": \"sleeves, style\",\n  \"deleted\": \"blue color, text 'SUPER DAD!'\"\n}"
+    },
+    {
+      "sample_id": "S039",
+      "query_id": "toptee-val-0009",
+      "raw_response": "{\n  \"target\": \"a black, v-neck t-shirt with a higher neckline\",\n  \"retained\": \"black color, v-neck, no sleeves\",\n  \"deleted\": \"blue color, v-neck, no sleeves\"\n}"
+    },
+    {
+      "sample_id": "S040",
+      "query_id": "dress-val-0001",
+      "raw_response": "{\n  \"target\": \"Shiny silver fit and flare dress\",\n  \"retained\": \"fit and flare style\",\n  \"deleted\": \"blue and white pattern, 3/4 sleeves\"\n}"
+    },
+    {
+      "sample_id": "S041",
+      "query_id": "dress-val-0001",
+      "raw_response": "{\n  \"target\": \"Shiny silver fit and flare dress\",\n  \"retained\": \"fit and flare style\",\n  \"deleted\": \"blue floral pattern, 3/4 sleeves\"\n}"
+    },
+    {
+      "sample_id": "S042",
+      "query_id": "dress-val-0013",
+      "raw_response": "{\n  \"target\": \"black dress with white polka dots\",\n  \"retained\": \"black color, sleeveless, high-low hem\",\n  \"deleted\": \"white color, polka dots, see-through\"\n}"
+    },
+    {
+      "sample_id": "S043",
+      "query_id": "toptee-val-0009",
+      "raw_response": "{\n  \"target\": \"a black, short-sleeved shirt with a higher neckline\",\n  \"retained\": \"color, short sleeves, v-neck\",\n  \"deleted\": \"blue color, v-neck, higher neckline\"\n}"
+    },
+    {
+      "sample_id": "S044",
+      "query_id": "toptee-val-0005",
+      "raw_response": "{\n  \"target\": \"Longer white lace sleeves, striped tank top.\",\n  \"retained\": \"striped tank top, casual style, woman wearing\",\n  \"deleted\": \"short lace sleeves, black and white stripes\"\n}"
+    },
+    {
+      "sample_id": "S045",
+      "query_id": "toptee-val-0003",
+      "raw_response": "{\n  \"target\": \"Yellow blouse with fringe and shorter sleeves\",\n  \"retained\": \"Round neckline, long sleeves, loose fit, dark gray color\",\n  \"deleted\": \"Leopard print, long sleeves, loose fit, dark gray color\"\n}"
+    },
+    {
+      "sample_id": "S046",
+      "query_id": "toptee-val-0003",
+      "raw_response": "{\n  \"target\": \"Yellow fringe blouse with shorter sleeves\",\n  \"retained\": \"fringe\",\n  \"deleted\": \"gray, leopard print, long sleeves\"\n}"
+    },
+    {
+      "sample_id": "S047",
+      "query_id": "dress-val-0008",
+      "raw_response": "{\n  \"target\": \"Sleeveless black dress with skull design\",\n  \"retained\": \"skull design, black color\",\n  \"deleted\": \"sleeves, casual style\"\n}"
+    },
+    {
+      "sample_id": "S048",
+      "query_id": "toptee-val-0005",
+      "raw_response": "{\n  \"target\": \"Striped tank top with lace sleeves\",\n  \"retained\": \"striped pattern, tank top style\",\n  \"deleted\": \"original sleeve style, length\"\n}"
+    },
+    {
+      "sample_id": "S049",
+      "query_id": "dress-val-0013",
+      "raw_response": "{\n  \"target\": \"black sleeveless dress with white polka dots and a high-low hem\",\n  \"retained\": \"black color, sleeveless, high-low hem\",\n  \"deleted\": \"white color, polka dots, see-through material\"\n}"
+    },
+    {
+      "sample_id": "S050",
+      "query_id": "dress-val-0013",
+      "raw_response": "{\n  \"target\": \"White polka dot dress\",\n  \"retained\": \"sleeveless, high-low style\",\n  \"deleted\": \"black, see-through\"\n}"
+    },
+    {
+      "sample_id": "S051",
+      "query_id": "shirt-val-0001",
+      "raw_response": "{\n  \"target\": \"Lighter red t-shirt with design\",\n  \"retained\": \"sleeves, style, design\",\n  \"deleted\": \"original red color\"\n}"
+    },
+    {
+      "sample_id": "S052",
+      "query_id": "shirt-val-0015",
+      "raw_response": "{\n  \"target\": \"a red and grey striped full button-up shirt with longer sleeves\",\n  \"retained\": \"grey color, short sleeves, polo style\",\n  \"deleted\": \"red and grey stripes, short sleeves, polo style\"\n}"
+    },
+    {
+      "sample_id": "S053",
+      "query_id": "dress-val-0008",
+      "raw_response": "{\n  \"target\": \"a sleeveless black dress with a skull design\",\n  \"retained\": \"black color, skull design, sleeveless\",\n  \"deleted\": \"longer length, casual style, short sleeves\"\n}"
+    },
+    {
+      "sample_id": "S054",
+      "query_id": "shirt-val-0015",
+      "raw_response": "{\n  \"target\": \"red and grey striped polo shirt with longer sleeves and full button up\",\n  \"retained\": \"gray color, short sleeves, button-up style\",\n  \"deleted\": \"red and grey stripes, longer sleeves, full button up\"\n}"
+    },
+    {
+      "sample_id": "S055",
+      "query_id": "shirt-val-0015",
+      "raw_response": "{\n  \"target\": \"A grey polo shirt with red and white stripes on the sleeves and a full button-up front.\",\n  \"retained\": \"grey color, short sleeves, polo shirt style\",\n  \"deleted\": \"red and white stripes, longer sleeves, full button-up\"\n}"
+    },
+    {
+      "sample_id": "S056",
+      "query_id": "dress-val-0008",
+      "raw_response": "{\n  \"target\": \"Sleeveless black dress with skull design\",\n  \"retained\": \"black, skull design\",\n  \"deleted\": \"sleeves, casual\"\n}"
+    },
+    {
+      "sample_id": "S057",
+      "query_id": "toptee-val-0009",
+      "raw_response": "{\n  \"target\": \"a black v-neck t-shirt with a higher neckline\",\n  \"retained\": \"blue color, short sleeves, v-neck style\",\n  \"deleted\": \"black color, no v-neck, darker shade, higher neckline\"\n}"
+    },
+    {
+      "sample_id": "S058",
+      "query_id": "toptee-val-0005",
+      "raw_response": "{\n  \"target\": \"Striped tank top with longer lace sleeves\",\n  \"retained\": \"striped tank top\",\n  \"deleted\": \"short lace sleeves\"\n}"
+    },
+    {
+      "sample_id": "S059",
+      "query_id": "dress-val-0008",
+      "raw_response": "{\n  \"target\": \"a sleeveless black dress with a skull design and a longer length\",\n  \"retained\": \"black color, skull design, sleeveless, casual style\",\n  \"deleted\": \"shorter length, casual style, short sleeves\"\n}"
+    },
+    {
+      "sample_id": "S060",
+      "query_id": "toptee-val-0003",
+      "raw_response": "{\n  \"target\": \"Yellow fringe blouse with shorter sleeves\",\n  \"retained\": \"fringe, sleeves\",\n  \"deleted\": \"gray, leopard print\"\n}"
+    },
+    {
+      "sample_id": "S061",
+      "query_id": "toptee-val-0003",
+      "raw_response": "{\n  \"target\": \"Yellow fringe blouse with shorter sleeves\",\n  \"retained\": \"fringe, sleeves\",\n  \"deleted\": \"gray, leopard print, long sleeves\"\n}"
+    },
+    {
+      "sample_id": "S062",
+      "query_id": "toptee-val-0005",
+      "raw_response": "{\n  \"target\": \"Longer white lace sleeves\",\n  \"retained\": \"Striped pattern, tank top style\",\n  \"deleted\": \"Original sleeves, black and white color\"\n}"
+    },
+    {
+      "sample_id": "S063",
+      "query_id": "dress-val-0008",
+      "raw_response": "{\n  \"target\": \"Sleeveless black dress with skull design\",\n  \"retained\": \"skull design\",\n  \"deleted\": \"sleeves, casual style\"\n}"
+    },
+    {
+      "sample_id": "S064",
+      "query_id": "shirt-val-0015",
+      "raw_response": "{\n  \"target\": \"red and grey striped full button-up shirt with longer sleeves\",\n  \"retained\": \"grey color, short sleeves, polo collar, pocket\",\n  \"deleted\": \"red stripes, longer sleeves, full button-up\"\n}"
+    },
+    {
+      "sample_id": "S065",
+      "query_id": "dress-val-0008",
+      "raw_response": "{\n  \"target\": \"Sleeveless black dress with skull design\",\n  \"retained\": \"skull design, black color\",\n  \"deleted\": \"sleeves, casual style\"\n}"
+    },
+    {
+      "sample_id": "S066",
+      "query_id": "dress-val-0001",
+      "raw_response": "{\n  \"target\": \"shiny silver dress with shorter sleeves and fit and flare\",\n  \"retained\": \"blue and white pattern, v-neck, three-quarter sleeves\",\n  \"deleted\": \"plain blue dress, three-quarter sleeves, fit and flare\"\n}"
+    },
+    {
+      "sample_id": "S067",
+      "query_id": "dress-val-0008",
+      "raw_response": "{\n  \"target\": \"a sleeveless black dress with a skull design and a longer length\",\n  \"retained\": \"black color, skull design, sleeveless, casual style\",\n  \"deleted\": \"shorter length, less casual, short sleeves\"\n}"
+    },
+    {
+      "sample_id": "S068",
+      "query_id": "dress-val-0001",
+      "raw_response": "{\n  \"target\": \"Shiny silver dress with shorter sleeves.\",\n  \"retained\": \"fit and flare style\",\n  \"deleted\": \"blue and white floral pattern\"\n}"
+    },
+    {
+      "sample_id": "S069",
+      "query_id": "toptee-val-0003",
+      "raw_response": "{\n  \"target\": \"yellow with fringe and shorter sleeves\",\n  \"retained\": \"gray base color, leopard print at the bottom\",\n  \"deleted\": \"gray base color, leopard print at the bottom, long sleeves\"\n}"
+    },
+    {
+      "sample_id": "S070",
+      "query_id": "dress-val-0001",
+      "raw_response": "{\n  \"target\": \"Shiny silver fit and flare dress\",\n  \"retained\": \"fit and flare style\",\n  \"deleted\": \"blue and white floral pattern, 3/4 sleeves\"\n}"
+    },
+    {
+      "sample_id": "S071",
+      "query_id": "dress-val-0001",
+      "raw_response": "{\n  \"target\": \"A woman wearing a shiny silver dress with shorter sleeves and a fit and flare silhouette.\",\n  \"retained\": \"Blue and white patterned dress, 3/4 sleeves, V-neckline, fitted waist, flare skirt, red high heels.\",\n  \"deleted\": \"Blue and white patterned dress, 3/4 sleeves, V-neckline, fitted waist, flare skirt.\"\n}"
+    },
+    {
+      "sample_id": "S072",
+      "query_id": "shirt-val-0015",
+      "raw_response": "{\n  \"target\": \"red and grey striped, full button up, longer sleeves\",\n  \"retained\": \"full button up\",\n  \"deleted\": \"black, short sleeves\"\n}"
+    }
+  ]
+}

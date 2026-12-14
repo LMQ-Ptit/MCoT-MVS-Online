@@ -1,0 +1,9 @@
+﻿case,status,first_trials,total_trials,first_extracted_ok,all_extracted_ok,first_direct_json_ok,all_direct_json_ok,format_failures_at_token_limit,format_failures_other,details
+3b-fp16,ok,9,45,9,45,9,45,0,0,
+3b-nf4,ok,9,45,9,45,9,45,0,0,
+3b-awq,ok,9,45,9,45,9,45,0,0,
+3b-gptq,ok,9,45,9,45,9,45,0,0,
+7b-fp16,ok,9,45,9,45,9,45,0,0,
+7b-nf4,ok,9,45,9,45,9,45,0,0,
+7b-awq,ok,9,45,9,45,9,45,0,0,
+7b-gptq,ok,9,45,9,45,9,45,0,0,

@@ -1,0 +1,36 @@
+0, GPU-b41a5ed2-8778-d33c-d39a-056caada0530, NVIDIA A40, 49140 MiB, 595.112.07
+KV cache cố định: 160 block × 16 token
+Thư mục kết quả: /tmp/mcot-qwen-v3/results/qwen-tables-20261214-162809-CHPGuf/qwen-benchmark-20261214-162809-793687
+Số truy vấn dùng chung cho các cấu hình: 9
+Đang chạy 3b-fp16
+3b-fp16 ok 1.013 giây
+Đang chạy 3b-nf4
+3b-nf4 ok 2.078 giây
+Đang chạy 3b-awq
+3b-awq ok 1.415 giây
+Đang chạy 3b-gptq
+3b-gptq ok 0.975 giây
+Đang chạy 7b-fp16
+7b-fp16 ok 1.173 giây
+Đang chạy 7b-nf4
+7b-nf4 ok 1.487 giây
+Đang chạy 7b-awq
+7b-awq ok 1.011 giây
+Đang chạy 7b-gptq
+7b-gptq ok 0.724 giây
+3b-fp16: 8548.50 MiB, 47 mẫu NVML
+3b-nf4: 3842.50 MiB, 159 mẫu NVML
+3b-awq: 4620.50 MiB, 78 mẫu NVML
+3b-gptq: 4604.50 MiB, 60 mẫu NVML
+7b-fp16: 17296.50 MiB, 58 mẫu NVML
+7b-nf4: 7692.50 MiB, 71 mẫu NVML
+7b-awq: 8290.50 MiB, 45 mẫu NVML
+7b-gptq: 8294.50 MiB, 34 mẫu NVML
+Bảng tổng hợp: /tmp/mcot-qwen-v3/results/qwen-tables-20261214-162809-CHPGuf/qwen-benchmark-20261214-162809-793687/qwen_inference_summary.csv
+Từng lần đo: /tmp/mcot-qwen-v3/results/qwen-tables-20261214-162809-CHPGuf/qwen-benchmark-20261214-162809-793687/qwen_inference_trials.csv
+JSON để chấm ngữ nghĩa: /tmp/mcot-qwen-v3/results/qwen-tables-20261214-162809-CHPGuf/qwen-benchmark-20261214-162809-793687/qwen_benchmark_results.json
+Bảng 4.9: /tmp/mcot-qwen-v3/results/qwen-tables-20261214-162809-CHPGuf/qwen-benchmark-20261214-162809-793687/table_4_9_qwen_latency.csv
+Bảng 4.10: /tmp/mcot-qwen-v3/results/qwen-tables-20261214-162809-CHPGuf/qwen-benchmark-20261214-162809-793687/table_4_10_qwen_vram.csv
+Bảng 4.8 định dạng: /tmp/mcot-qwen-v3/results/qwen-tables-20261214-162809-CHPGuf/qwen-benchmark-20261214-162809-793687/table_4_8_format.csv
+Bảng 4.10 nhiều truy vấn: /tmp/mcot-qwen-v3/results/qwen-tables-20261214-162809-CHPGuf/qwen-benchmark-20261214-162809-793687/table_4_10_qwen_vram_multi.csv
+Dữ liệu chấm ẩn tên cấu hình: /tmp/mcot-qwen-v3/results/qwen-tables-20261214-162809-CHPGuf/qwen-benchmark-20261214-162809-793687/judge/input.json

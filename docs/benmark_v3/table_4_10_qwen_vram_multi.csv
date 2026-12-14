@@ -1,0 +1,9 @@
+﻿case,gpu_name,status,query_count,expected_trials,valid_trials,median_ready_mib,max_observed_peak_mib,median_paired_extra_mib,max_paired_extra_mib,min_vram_samples,peak_query_id,peak_trial,model_weights_mib,kv_cache_total_mib,details
+3b-fp16,NVIDIA A40,ok,9,27,27,8548.5,8815.8125,0.0,267.3125,30,shirt-val-0015,1,7327.28,90.0,
+3b-nf4,NVIDIA A40,ok,9,27,27,3842.5,3842.5,0.0,0.0,80,dress-val-0001,1,2597.23,90.0,
+3b-awq,NVIDIA A40,ok,9,27,27,4620.5,4620.5,0.0,0.0,59,dress-val-0001,1,3396.99,90.0,
+3b-gptq,NVIDIA A40,ok,9,27,27,4604.5,4604.5,0.0,0.0,40,dress-val-0001,1,3396.99,90.0,
+7b-fp16,NVIDIA A40,ok,9,27,27,17296.5,17296.5,0.0,0.0,48,dress-val-0001,1,16001.93,140.0,
+7b-nf4,NVIDIA A40,ok,9,27,27,7692.5,7959.8125,0.0,267.3125,43,toptee-val-0009,3,6084.92,140.0,
+7b-awq,NVIDIA A40,ok,9,27,27,8290.5,8290.5,0.0,0.0,41,dress-val-0001,1,6752.06,140.0,
+7b-gptq,NVIDIA A40,ok,9,27,27,8294.5,8294.5,0.0,0.0,31,dress-val-0001,1,6752.06,140.0,

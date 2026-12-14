@@ -1,0 +1,506 @@
+[
+  {
+    "sample_id": "S001",
+    "target": 1,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đúng áo đen nhưng thiếu cổ cao không chữ V. Giữ đúng tay ngắn. Bỏ đúng cổ V, màu gốc chỉ được nhắc chung."
+  },
+  {
+    "sample_id": "S002",
+    "target": 1,
+    "retained": 1,
+    "deleted": 0,
+    "reason": "Đích nhận ra tay ren nhưng vẫn gán áo hai dây sọc và bỏ qua tay dài trắng. Giữ đúng vẻ thường ngày, sọc và dáng không tay đã mất. Áo gốc không có tay ren đen hoặc tay dài."
+  },
+  {
+    "sample_id": "S003",
+    "target": 1,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đúng áo đen nhưng thiếu cổ cao không chữ V. Ghi đúng tay còn lại nhưng thiếu cụ thể. Bỏ đúng cổ V, màu gốc chỉ được nhắc chung."
+  },
+  {
+    "sample_id": "S004",
+    "target": 2,
+    "retained": 1,
+    "deleted": 0,
+    "reason": "Đích đủ bạc bóng, tay ngắn và dáng xòe. Giữ được độ dài gần gối nhưng kê cả các nét đã đổi. Mục bỏ liệt kê các nét mới."
+  },
+  {
+    "sample_id": "S005",
+    "target": 0,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích mô tả lại áo xanh dương có chữ. Giữ đúng cổ tròn, tay ngắn và dáng áo thun nhưng màu đổi. Bỏ đúng chữ SUPER DAD, còn màu xanh lá và cỏ là nét mới."
+  },
+  {
+    "sample_id": "S006",
+    "target": 1,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích nhận ra tay ren trắng nhưng vẫn gán thân áo sọc và thiếu chiều dài tay. Giữ đúng vẻ thường ngày, sọc và dáng không tay đã mất. Bỏ đúng phối sọc đen trắng nhưng áo gốc không có tay ren."
+  },
+  {
+    "sample_id": "S007",
+    "target": 0,
+    "retained": 1,
+    "deleted": 0,
+    "reason": "Đích lặp lại màu và chữ áo gốc. Giữ đúng cổ tròn và tay ngắn nhưng xanh dương và dòng chữ đã bỏ. Mục bỏ chỉ kể các nét đích."
+  },
+  {
+    "sample_id": "S008",
+    "target": 1,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích đúng vàng và tay ngắn hơn, thiếu tua rua. Giữ được dáng rộng và nét cổ tròn nhưng tay dài và họa tiết da báo đã đổi. Bỏ đúng xám, tay dài hơn và họa tiết da báo."
+  },
+  {
+    "sample_id": "S009",
+    "target": 1,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đúng váy đen không tay với hình sọ, thiếu dáng dài. Giữ đúng màu và hình sọ nhưng váy gốc có tay. Bỏ đúng tay và nét thường ngày, thiếu độ dài ngắn cũ."
+  },
+  {
+    "sample_id": "S010",
+    "target": 0,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đảo nền và chấm của váy đích, thiếu yêu cầu kín. Giữ đúng không tay và gấu trước ngắn sau dài, thêm màu đen sai. Bỏ đúng độ xuyên thấu nhưng gán nền trắng và chấm cho váy gốc."
+  },
+  {
+    "sample_id": "S011",
+    "target": 2,
+    "retained": 1,
+    "deleted": 0,
+    "reason": "Đích đủ màu bạc bóng, tay ngắn và dáng xòe. Độ dài gần gối đúng, họa tiết, cổ V và tay lửng đã đổi. Mục bỏ kể các nét mới."
+  },
+  {
+    "sample_id": "S012",
+    "target": 2,
+    "retained": 0,
+    "deleted": 1,
+    "reason": "Đích nêu đủ tay dài hơn, ren và màu trắng. Dáng hai dây và phối sọc đen trắng đã mất. Bỏ được phối màu cũ và chi tiết dây nhưng áo gốc không có tay ren."
+  },
+  {
+    "sample_id": "S013",
+    "target": 1,
+    "retained": 0,
+    "deleted": 2,
+    "reason": "Đích đúng nền trắng chấm đen nhưng thiếu độ kín. Màu không giữ nguyên, kiểu dáng nêu quá chung. Bỏ đúng màu đen và vải xuyên thấu."
+  },
+  {
+    "sample_id": "S014",
+    "target": 2,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đúng áo xanh lá có cỏ bốn lá và không gán chữ. Giữ đúng tay ngắn và cổ tròn nhưng xanh dương đã đổi. Bỏ đúng chữ SUPER DAD, thiếu nền xanh dương và hình mới vẫn có màu trắng."
+  },
+  {
+    "sample_id": "S015",
+    "target": 2,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích đúng áo xanh lá với cỏ bốn lá và không gán chữ. Giữ đúng tay và dáng áo ở mức chung. Bỏ đúng xanh dương và chữ SUPER DAD."
+  },
+  {
+    "sample_id": "S016",
+    "target": 2,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích đúng áo đen tay ngắn cổ cao. Tay ngắn còn nhưng cổ cao là nét mới. Bỏ đúng xanh dương và cổ V."
+  },
+  {
+    "sample_id": "S017",
+    "target": 1,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích theo câu chỉnh sửa và đúng tay dài, ảnh đích vẫn xám với hàng khuy ngắn. Giữ được chi tiết có khuy nhưng mô tả chung. Bỏ đúng tay ngắn, sọc viền gốc sáng màu."
+  },
+  {
+    "sample_id": "S018",
+    "target": 2,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích đúng áo xanh lá với cỏ bốn lá và không gán chữ. Giữ đúng tay và dáng áo ở mức chung. Bỏ đúng xanh dương và chữ SUPER DAD."
+  },
+  {
+    "sample_id": "S019",
+    "target": 2,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích đúng áo xanh lá với cỏ bốn lá và không gán chữ. Giữ đúng tay và dáng áo ở mức chung. Bỏ đúng xanh dương và chữ SUPER DAD."
+  },
+  {
+    "sample_id": "S020",
+    "target": 1,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích có trắng và chấm nhưng thêm tay áo đen sai. Giữ đúng không tay, lớp vải chưa được xác định rõ. Bỏ đúng đen và độ xuyên thấu."
+  },
+  {
+    "sample_id": "S021",
+    "target": 1,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích nêu trắng và chấm nhưng thiếu màu chấm và độ kín. Giữ đúng không tay, kiểu váy mô tả chung. Bỏ đúng màu đen và vải xuyên thấu."
+  },
+  {
+    "sample_id": "S022",
+    "target": 0,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích vẫn đỏ và có hình in, sai hai thay đổi chính. Dáng áo thun và tay còn, hình in đã đổi. Bỏ đúng đỏ gốc nhưng thiếu hình in."
+  },
+  {
+    "sample_id": "S023",
+    "target": 2,
+    "retained": 0,
+    "deleted": 2,
+    "reason": "Đích đủ vàng, tua rua và tay ngắn hơn. Tua rua là chi tiết mới. Bỏ đúng xám, họa tiết da báo và tay dài hơn."
+  },
+  {
+    "sample_id": "S024",
+    "target": 2,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích đúng áo xanh lá có cỏ bốn lá và không gán chữ. Giữ đúng tay ngắn và cổ tròn nhưng xanh lá là màu mới. Bỏ đúng xanh dương và chữ SUPER DAD."
+  },
+  {
+    "sample_id": "S025",
+    "target": 2,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đúng trắng trơn và sáng hơn. Giữ đúng tay ngắn và cổ tròn, độ trơn là nét mới. Bỏ đúng đỏ, tay ngắn và cổ tròn vẫn còn."
+  },
+  {
+    "sample_id": "S026",
+    "target": 2,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đủ vàng, tua rua và tay ngắn hơn. Dáng rộng và nét cổ tròn còn, màu xám và tay dài đã đổi. Bỏ đúng xám, da báo và tay dài hơn nhưng dáng rộng vẫn còn."
+  },
+  {
+    "sample_id": "S027",
+    "target": 1,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đúng đen và cổ cao hơn nhưng vẫn gán cổ V. Giữ đúng tay ngắn, xanh dương và cổ V đều đổi. Bỏ đúng xanh dương và cổ V nhưng tay ngắn vẫn còn."
+  },
+  {
+    "sample_id": "S028",
+    "target": 1,
+    "retained": 0,
+    "deleted": 1,
+    "reason": "Đích theo câu chỉnh sửa và đúng tay dài, ảnh đích vẫn xám với hàng khuy ngắn. Tay dài và khuy suốt không có ở áo gốc. Bỏ đúng tay ngắn, màu xám vẫn còn."
+  },
+  {
+    "sample_id": "S029",
+    "target": 2,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đúng áo thun trắng trơn sáng hơn. Giữ đúng tay ngắn và dáng thường ngày, độ trơn là nét mới. Bỏ đúng đỏ và hình in nhưng áo gốc không có tay dài và vẫn cùng dáng thường ngày."
+  },
+  {
+    "sample_id": "S030",
+    "target": 2,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích đúng trắng trơn sáng hơn. Giữ đúng tay ngắn và cổ tròn nhưng đỏ và hình in đã mất. Bỏ đúng nền đậm pha sợi và hình in."
+  },
+  {
+    "sample_id": "S031",
+    "target": 2,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đúng đen và cổ cao, tay ngắn cũng đúng. Tay còn nhưng đường cổ đã đổi. Bỏ đúng cổ V, màu gốc nêu chung."
+  },
+  {
+    "sample_id": "S032",
+    "target": 2,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đúng trắng trơn và sáng hơn. Giữ đúng tay ngắn và dáng thường ngày, độ trơn là nét mới. Bỏ đúng đỏ và hình in nhưng áo gốc không có tay dài."
+  },
+  {
+    "sample_id": "S033",
+    "target": 1,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích nhận ra ren trắng nhưng vẫn gọi áo hai dây và thiếu chiều dài tay. Giữ được vẻ thường ngày, thân sọc đã mất và tay ren là nét mới. Bỏ đúng sọc đen trắng nhưng gán thêm các viền và tay ren đen vắng ở ảnh gốc."
+  },
+  {
+    "sample_id": "S034",
+    "target": 1,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích theo câu chỉnh sửa và đúng tay dài, ảnh đích vẫn xám với hàng khuy ngắn. Chi tiết có khuy còn nhưng tay dài là nét mới. Bỏ đúng tay ngắn, màu xám vẫn còn."
+  },
+  {
+    "sample_id": "S035",
+    "target": 0,
+    "retained": 1,
+    "deleted": 0,
+    "reason": "Đích vẫn đỏ và có hình, sai yêu cầu trắng trơn. Tay và dáng áo còn, họa tiết đã mất. Trắng trơn là nét đích nên không phải thuộc tính gốc cần bỏ."
+  },
+  {
+    "sample_id": "S036",
+    "target": 0,
+    "retained": 1,
+    "deleted": 0,
+    "reason": "Đích vẫn đỏ và có hình, sai yêu cầu trắng trơn. Giữ đúng áo thun và tay ngắn nhưng hình in đã mất. Trắng trơn là nét đích."
+  },
+  {
+    "sample_id": "S037",
+    "target": 0,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích lặp lại nền đen và không đưa các thay đổi chính. Giữ đúng không tay và gấu lệch, nền đen đã đổi. Bỏ đúng độ xuyên thấu nhưng trắng và chấm là nét đích."
+  },
+  {
+    "sample_id": "S038",
+    "target": 2,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích đúng áo xanh lá có cỏ bốn lá và không gán chữ. Giữ đúng tay và dáng áo ở mức chung. Bỏ đúng xanh dương và chữ SUPER DAD."
+  },
+  {
+    "sample_id": "S039",
+    "target": 1,
+    "retained": 0,
+    "deleted": 1,
+    "reason": "Đích đúng đen và cổ cao hơn nhưng vẫn gán cổ V. Cả màu đen, cổ V và không tay đều sai với phần giữ lại. Bỏ đúng xanh dương và cổ V nhưng áo gốc có tay."
+  },
+  {
+    "sample_id": "S040",
+    "target": 1,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích có màu bạc bóng và dáng ôm xòe, thiếu tay ngắn. Dáng ôm ở thân còn tương tự, phần váy xòe thiếu căn cứ từ ảnh gốc. Bỏ đúng họa tiết xanh trắng và tay lửng."
+  },
+  {
+    "sample_id": "S041",
+    "target": 1,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích có bạc bóng và dáng ôm xòe, thiếu tay ngắn. Phần thân ôm còn tương tự, nét xòe chưa rõ ở ảnh gốc. Bỏ đúng họa tiết xanh và tay lửng."
+  },
+  {
+    "sample_id": "S042",
+    "target": 0,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đảo màu nền và chấm, thiếu độ kín. Giữ đúng không tay và gấu lệch nhưng sai về nền đen. Bỏ đúng độ xuyên thấu, còn trắng và chấm là nét mới."
+  },
+  {
+    "sample_id": "S043",
+    "target": 2,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đúng áo đen tay ngắn và cổ cao hơn. Giữ đúng tay ngắn, màu và cổ V đã đổi. Bỏ đúng xanh dương và cổ V nhưng cổ cao hơn là nét đích."
+  },
+  {
+    "sample_id": "S044",
+    "target": 1,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đúng tay ren trắng dài hơn nhưng thêm áo hai dây sọc trái với ảnh đích. Giữ đúng vẻ thường ngày, dáng sọc hai dây đã đổi. Bỏ đúng sọc đen trắng nhưng áo gốc không có tay ren ngắn."
+  },
+  {
+    "sample_id": "S045",
+    "target": 2,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đủ vàng, tua rua và tay ngắn hơn. Dáng rộng và nét cổ tròn còn, màu xám và tay dài đã đổi. Bỏ đúng xám, da báo và tay dài hơn nhưng dáng rộng vẫn còn."
+  },
+  {
+    "sample_id": "S046",
+    "target": 2,
+    "retained": 0,
+    "deleted": 2,
+    "reason": "Đích đủ vàng, tua rua và tay ngắn hơn. Tua rua là chi tiết mới. Bỏ đúng xám, họa tiết da báo và tay dài hơn."
+  },
+  {
+    "sample_id": "S047",
+    "target": 1,
+    "retained": 2,
+    "deleted": 1,
+    "reason": "Đích đúng váy đen không tay với hình sọ, thiếu chiều dài. Giữ đúng màu đen và hình sọ. Bỏ đúng tay và nét thường ngày, thiếu độ dài ngắn cũ."
+  },
+  {
+    "sample_id": "S048",
+    "target": 1,
+    "retained": 0,
+    "deleted": 0,
+    "reason": "Đích có tay ren nhưng thiếu dài và trắng, đồng thời gán nhầm thân áo sọc hai dây. Sọc và dáng hai dây đã mất. Mục bỏ gán kiểu và chiều dài tay cho áo gốc không tay."
+  },
+  {
+    "sample_id": "S049",
+    "target": 0,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đảo nền và chấm, thiếu độ kín. Giữ đúng không tay và gấu lệch nhưng nền đen đã đổi. Bỏ đúng lớp xuyên thấu, trắng và chấm không có ở váy gốc."
+  },
+  {
+    "sample_id": "S050",
+    "target": 1,
+    "retained": 2,
+    "deleted": 2,
+    "reason": "Đích nêu trắng và chấm nhưng thiếu màu chấm và độ kín. Giữ đúng không tay và gấu trước ngắn sau dài. Bỏ đúng màu đen và phần xuyên thấu."
+  },
+  {
+    "sample_id": "S051",
+    "target": 0,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích vẫn đỏ và có hình, sai yêu cầu trắng trơn. Tay và dáng còn, hình in đã mất. Bỏ đúng đỏ gốc nhưng thiếu hình in."
+  },
+  {
+    "sample_id": "S052",
+    "target": 1,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích theo câu chỉnh sửa và đúng tay dài, ảnh đích vẫn xám với hàng khuy ngắn. Giữ đúng xám và kiểu polo nhưng tay đã dài. Bỏ đúng tay ngắn, sọc đỏ xám không có ở áo gốc và kiểu polo còn."
+  },
+  {
+    "sample_id": "S053",
+    "target": 1,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đúng váy đen không tay với hình sọ, thiếu chiều dài. Màu đen và hình sọ còn, không tay là nét mới. Bỏ đúng tay ngắn và vẻ thường ngày nhưng đảo chiều dài."
+  },
+  {
+    "sample_id": "S054",
+    "target": 1,
+    "retained": 1,
+    "deleted": 0,
+    "reason": "Đích đúng kiểu polo và tay dài, ảnh đích thiếu sọc đỏ xám và khuy suốt. Giữ được màu xám và chi tiết có khuy, tay ngắn đã đổi. Mục bỏ kể các thuộc tính được yêu cầu thêm."
+  },
+  {
+    "sample_id": "S055",
+    "target": 1,
+    "retained": 1,
+    "deleted": 0,
+    "reason": "Đích đúng polo xám nhưng tay dài chưa nêu, sọc ở tay và khuy suốt không thấy trong ảnh đích. Giữ đúng nền xám và dáng polo, tay đã dài. Mục bỏ nêu các nét mới hoặc vắng ở áo gốc."
+  },
+  {
+    "sample_id": "S056",
+    "target": 1,
+    "retained": 2,
+    "deleted": 1,
+    "reason": "Đích đúng váy đen không tay với hình sọ, thiếu chiều dài. Giữ đúng màu đen và hình sọ. Bỏ đúng tay và vẻ thường ngày, thiếu độ dài ngắn cũ."
+  },
+  {
+    "sample_id": "S057",
+    "target": 1,
+    "retained": 1,
+    "deleted": 0,
+    "reason": "Đích đúng đen và cổ cao hơn nhưng vẫn gán cổ V. Giữ đúng tay ngắn, xanh dương và cổ V đã mất. Mục bỏ liệt kê toàn bộ các nét mới."
+  },
+  {
+    "sample_id": "S058",
+    "target": 1,
+    "retained": 0,
+    "deleted": 0,
+    "reason": "Đích đúng tay ren dài hơn nhưng thiếu trắng và thêm thân sọc hai dây sai. Áo sọc hai dây không còn. Áo gốc không có tay ren ngắn."
+  },
+  {
+    "sample_id": "S059",
+    "target": 2,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích đúng váy đen dài không tay và có hình sọ. Giữ đúng đen và hình sọ nhưng thêm nét không tay và vẻ thường ngày. Bỏ đúng độ dài ngắn, tay ngắn và vẻ thường ngày của váy gốc."
+  },
+  {
+    "sample_id": "S060",
+    "target": 2,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đủ vàng, tua rua và tay ngắn hơn. Áo vẫn có tay nhưng tua rua mới. Bỏ đúng xám và da báo, thiếu chiều dài tay cũ."
+  },
+  {
+    "sample_id": "S061",
+    "target": 2,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích đủ vàng, tua rua và tay ngắn hơn. Áo vẫn có tay nhưng tua rua mới. Bỏ đúng xám, da báo và tay dài hơn."
+  },
+  {
+    "sample_id": "S062",
+    "target": 2,
+    "retained": 0,
+    "deleted": 1,
+    "reason": "Đích nêu đủ tay trắng dài hơn bằng ren. Sọc và dáng hai dây đã mất. Bỏ đúng phối đen trắng nhưng áo gốc không có tay áo."
+  },
+  {
+    "sample_id": "S063",
+    "target": 1,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đúng váy đen không tay có hình sọ, thiếu chiều dài. Giữ đúng hình sọ nhưng thiếu màu đen. Bỏ đúng tay và nét thường ngày, thiếu độ dài ngắn cũ."
+  },
+  {
+    "sample_id": "S064",
+    "target": 1,
+    "retained": 1,
+    "deleted": 0,
+    "reason": "Đích theo câu chỉnh sửa và đúng tay dài, ảnh đích vẫn xám với hàng khuy ngắn. Xám và cổ polo còn nhưng tay ngắn đã đổi. Mục bỏ kể thuộc tính thêm theo câu chỉnh sửa."
+  },
+  {
+    "sample_id": "S065",
+    "target": 1,
+    "retained": 2,
+    "deleted": 1,
+    "reason": "Đích đúng váy đen không tay có hình sọ, thiếu chiều dài. Giữ đúng hình sọ và nền đen. Bỏ đúng tay và nét thường ngày, thiếu độ dài ngắn cũ."
+  },
+  {
+    "sample_id": "S066",
+    "target": 2,
+    "retained": 0,
+    "deleted": 1,
+    "reason": "Đích nêu đủ bạc bóng, tay ngắn và dáng xòe. Họa tiết, cổ V và tay lửng đều đổi. Bỏ đúng tay lửng nhưng váy gốc có họa tiết, không trơn."
+  },
+  {
+    "sample_id": "S067",
+    "target": 2,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đúng váy đen dài không tay có hình sọ. Giữ đúng đen và hình sọ nhưng thêm không tay và vẻ thường ngày. Bỏ đúng tay ngắn và độ ngắn cũ nhưng vẻ bớt thường ngày thuộc váy đích."
+  },
+  {
+    "sample_id": "S068",
+    "target": 1,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích có bạc bóng và tay ngắn, thiếu dáng xòe. Giữ được nét thân ôm, phần xòe chưa rõ ở ảnh gốc. Bỏ đúng họa tiết nhưng thiếu tay lửng."
+  },
+  {
+    "sample_id": "S069",
+    "target": 2,
+    "retained": 0,
+    "deleted": 2,
+    "reason": "Đích đủ vàng, tua rua và tay ngắn hơn. Nền xám và gấu da báo đều mất. Bỏ đúng xám, gấu da báo và tay dài hơn."
+  },
+  {
+    "sample_id": "S070",
+    "target": 1,
+    "retained": 1,
+    "deleted": 2,
+    "reason": "Đích có bạc bóng và dáng ôm xòe, thiếu tay ngắn. Nét ôm còn tương tự, phần xòe chưa rõ ở ảnh gốc. Bỏ đúng họa tiết xanh trắng và tay lửng."
+  },
+  {
+    "sample_id": "S071",
+    "target": 2,
+    "retained": 1,
+    "deleted": 1,
+    "reason": "Đích đủ bạc bóng, tay ngắn và dáng xòe. Giữ eo ôm đúng nhưng thêm nhiều chi tiết đã đổi. Bỏ đúng họa tiết, tay lửng và cổ V, nhưng eo ôm vẫn còn."
+  },
+  {
+    "sample_id": "S072",
+    "target": 1,
+    "retained": 0,
+    "deleted": 1,
+    "reason": "Đích theo câu chỉnh sửa và đúng tay dài, ảnh đích vẫn xám với hàng khuy ngắn. Khuy suốt không có ở áo gốc. Bỏ đúng tay ngắn nhưng áo gốc màu xám đậm."
+  }
+]

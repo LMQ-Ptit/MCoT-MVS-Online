@@ -1,0 +1,9 @@
+3b-fp16 format 45/45 direct, 45/45 extracted , NVML 27 valid, 30–67 samples
+3b-nf4 format 45/45 direct, 45/45 extracted , NVML 27 valid, 80–166 samples
+3b-awq format 45/45 direct, 45/45 extracted , NVML 27 valid, 59–78 samples
+3b-gptq format 45/45 direct, 45/45 extracted , NVML 27 valid, 40–67 samples
+7b-fp16 format 45/45 direct, 45/45 extracted , NVML 27 valid, 48–65 samples
+7b-nf4 format 45/45 direct, 45/45 extracted , NVML 27 valid, 43–83 samples
+7b-awq format 45/45 direct, 45/45 extracted , NVML 27 valid, 41–79 samples
+7b-gptq format 45/45 direct, 45/45 extracted , NVML 27 valid, 31–37 samples
+Checked benchmark: 8 360 216 72
