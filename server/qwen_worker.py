@@ -210,12 +210,19 @@ def main():
             })
             print(f"{query_id} | run {trial}: {elapsed:.3f}s | {result['output_tokens']} tokens", flush=True)
 
-    print(f"Measuring VRAM for one warmed-up inference: {first_query_id}", flush=True)
-    single_inference_vram = profile_single_inference(lambda: infer(first_request), spec["gpu_ids"])
+    vram_trials = []
+    vram_repeats = spec.get("vram_repeats", 0)
+    vram_requests = requests if vram_repeats else {first_query_id: first_request}
+    for trial in range(1, (vram_repeats or 1) + 1):
+        for query_id, request in vram_requests.items():
+            print(f"{query_id} | VRAM run {trial}", flush=True)
+            measurement = profile_single_inference(lambda: infer(request), spec["gpu_ids"])
+            vram_trials.append({"infer_vram_query_id": query_id, "trial": trial, **measurement})
     output_path.write_text(json.dumps({
         "model_revision": Path(model_path).name, "snapshot_seconds": snapshot_seconds,
         "load_seconds": load_seconds, "samples": samples, "vllm_memory": vllm_memory,
-        "single_inference_vram": {**single_inference_vram, "infer_vram_query_id": first_query_id},
+        "single_inference_vram": {key: value for key, value in vram_trials[0].items() if key != "trial"},
+        "vram_trials": vram_trials if vram_repeats else [],
     }, ensure_ascii=False), encoding="utf-8")
 
 

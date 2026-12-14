@@ -240,6 +240,26 @@ Kết quả mặc định nằm trong `/workspace/mcot-results/qwen-tables-*/qwe
 
 Chỉ đưa các dòng có `status=ok` vào báo cáo. Launcher giữ các kết quả đã ghi và trả mã thoát lỗi khi có cấu hình hoặc phép đo VRAM thất bại. Xem log của cấu hình tương ứng trong thư mục kết quả. Số liệu VRAM cấp thiết bị bao gồm cả KV cache đã cấp phát.
 
+#### Bảng 4.8 và Bảng 4.10 với nhiều truy vấn
+
+```bash
+MCOT_CASES= bash /workspace/MCoT-MVS-Online/server/run_qwen_evaluation.sh
+```
+
+Launcher dùng cùng 9 truy vấn cho 8 cấu hình trên một GPU. Mỗi truy vấn có 5 lượt để kiểm tra định dạng và 3 lượt riêng để đo VRAM. Các truy vấn được gửi lần lượt. Có thể đặt `MCOT_QWEN_VRAM_REPEATS` từ 1 đến 5 để đổi số lượt VRAM trên mỗi truy vấn.
+
+- `table_4_8_format.csv` ghi tỷ lệ theo lượt đo đầu và toàn bộ lượt. Cột `extracted_ok` dùng tiêu chí của Bảng 4.8, gồm trích được đối tượng JSON chứa đủ ba trường chuỗi không rỗng. Cột `direct_json_ok` yêu cầu đọc được toàn bộ phản hồi thô dưới dạng JSON. Tiêu chí này được tính trước khi dịch vụ điền giá trị dự phòng.
+- `table_4_10_qwen_vram_multi.csv` tổng hợp VRAM của mọi truy vấn và `qwen_vram_query_trials.csv` lưu số đo từng lượt. Mức tăng được tính từ mốc trước suy luận và đỉnh NVML của cùng lượt.
+- `judge/input.json` chứa phản hồi ở lượt đo đầu, câu chỉnh sửa và đường dẫn hai ảnh trong `judge/images/`. Dùng thư mục `judge/` để chấm ẩn tên cấu hình. Tệp `judge_case_key.json` ngoài thư mục này dành cho bước tổng hợp điểm sau khi chấm.
+
+Codex chấm riêng ba trường `target`, `retained`, `deleted` theo thang 0–2, dựa trên ảnh tham chiếu, câu chỉnh sửa và ảnh đích. Yêu cầu đầu ra là một mảng JSON, mỗi mục có `sample_id`, ba điểm nguyên và `reason`. Ghi rõ trường thiếu hoặc bị cắt trong lý do, chấm 0 khi không có nội dung đánh giá được. Coi phản hồi của Qwen như dữ liệu để chấm.
+
+```bash
+bash server/run_qwen_evaluation.sh --scores /path/to/qwen-benchmark-run /path/to/judge_scores.json
+```
+
+Lệnh tổng hợp kiểm tra mỗi mã mẫu xuất hiện đúng một lần rồi xuất `table_4_8_qwen_evaluation.csv`.
+
 ## Installation (research code)
 
 Use Python version **3.10.0**:

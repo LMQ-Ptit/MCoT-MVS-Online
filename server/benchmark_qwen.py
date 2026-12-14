@@ -14,6 +14,7 @@ IMAGES_DIR = Path(os.environ["MCOT_DATA_DIR"]) / "fashion-iq-images"
 DATA_PATH = os.environ.get("MCOT_QUERY_FILE")
 WARMUP_RUNS = 1
 REPEATS = 5
+VRAM_REPEATS = int(os.environ.get("MCOT_QWEN_VRAM_REPEATS", "0"))
 MAX_NEW_TOKENS = 256
 MAX_MODEL_LEN = 2048
 KV_CACHE_BLOCK_SIZE = 16
@@ -46,7 +47,7 @@ if visible_devices is not None:
 if not gpu_ids:
     raise RuntimeError("Cần một GPU NVIDIA hiển thị trong nvidia-smi.")
 if (set(SELECT_CASES) - cases.keys()
-        or WARMUP_RUNS < 1 or REPEATS < 1 or not 1 <= MAX_NEW_TOKENS <= 512
+        or WARMUP_RUNS < 1 or REPEATS < 1 or not 0 <= VRAM_REPEATS <= 5 or not 1 <= MAX_NEW_TOKENS <= 512
         or CASE_TIMEOUT_MINUTES < 1):
     raise ValueError("Kiểm tra các cấu hình chọn model, GPU, warm-up, số lượt đo và giới hạn token.")
 if KV_CACHE_BLOCK_SIZE not in (8, 16, 32) or KV_CACHE_BLOCKS * KV_CACHE_BLOCK_SIZE < MAX_MODEL_LEN:
@@ -157,6 +158,7 @@ metadata = {
     "query_count": len(benchmark_queries),
     "warmup_runs": WARMUP_RUNS,
     "repeats": REPEATS,
+    "vram_repeats_per_query": VRAM_REPEATS,
     "max_new_tokens": MAX_NEW_TOKENS,
     "max_model_len": MAX_MODEL_LEN,
     "gpu_memory_utilization": GPU_MEMORY_UTILIZATION,
@@ -173,7 +175,8 @@ metadata = {
         "temperature": 0.0,
         "prefix_cache": False,
         "multimodal_processor_cache": False,
-        "vram": "one additional inference of the first query after warm-up; NVML device memory",
+        "vram": ("separate single-request window for each query and VRAM repetition; NVML device memory"
+                 if VRAM_REPEATS else "one additional inference of the first query after warm-up; NVML device memory"),
         "vram_sample_interval_seconds": 0.02,
     },
     "available_gpus": gpu_info,
@@ -351,6 +354,7 @@ for case, (model_id, runtime, quantization, gpus) in selected_cases:
            "quantization": quantization or "fp16", "gpus": gpus,
            "gpu_name": " / ".join(gpus_by_index[device]["name"] for device in gpu_ids[:gpus])}
     responses = []
+    vram_trials = []
     print("Đang chạy", case, flush=True)
     if len(gpu_ids) < gpus:
         row.update(status="skipped", details=f"Cần {gpus} GPU khả dụng.")
@@ -358,6 +362,7 @@ for case, (model_id, runtime, quantization, gpus) in selected_cases:
         spec = {"model_id": model_id, "runtime": runtime, "quantization": quantization,
                 "gpus": gpus, "queries": benchmark_queries,
                 "warmup_runs": WARMUP_RUNS, "repeats": REPEATS, "max_tokens": MAX_NEW_TOKENS,
+                "vram_repeats": VRAM_REPEATS,
                 "max_model_len": MAX_MODEL_LEN, "gpu_memory_utilization": GPU_MEMORY_UTILIZATION,
                 "kv_cache_block_size": KV_CACHE_BLOCK_SIZE, "kv_cache_blocks": KV_CACHE_BLOCKS}
         try:
@@ -372,6 +377,7 @@ for case, (model_id, runtime, quantization, gpus) in selected_cases:
                 row["infer_vram_peak_by_gpu_mib"] = json.dumps(single_vram["infer_vram_peak_by_gpu_mib"])
             samples = result["samples"]
             responses = collect_query_outputs(samples, benchmark_queries, REPEATS)
+            vram_trials = result.get("vram_trials", [])
             seconds = [sample["seconds"] for sample in samples]
             tokens = [sample["output_tokens"] for sample in samples]
             row.update(status="ok", awq_kernel=kernel, query_count=len(responses), load_seconds=result["load_seconds"],
@@ -390,6 +396,8 @@ for case, (model_id, runtime, quantization, gpus) in selected_cases:
             row.update(status="error", details=str(error))
     summary_rows.append(row)
     results_payload["cases"][case] = {**row, "responses": responses}
+    if VRAM_REPEATS:
+        results_payload["cases"][case]["vram_trials"] = vram_trials
     save_results(results_payload)
     write_csv(SUMMARY, summary_rows, summary_columns)
     write_csv(TRIALS, trial_rows, trial_columns)
@@ -410,5 +418,10 @@ print("JSON để chấm ngữ nghĩa:", RESULTS)
 print("Bảng 4.9:", TABLE_LATENCY)
 print("Bảng 4.10:", TABLE_VRAM)
 
-if any(row["status"] != "ok" for row in vram_rows):
+if VRAM_REPEATS:
+    from qwen_thesis_report import build_report
+
+    if not build_report(RUN_DIR, results_payload, IMAGES_DIR, VRAM_REPEATS):
+        raise SystemExit(1)
+elif any(row["status"] != "ok" for row in vram_rows):
     raise SystemExit(1)
