@@ -3,47 +3,47 @@
     "dress-val-0001": {
       "query_text": "is shiny and silver with shorter sleeves. fit and flare.",
       "reference_image": "images/dress-val-0001-reference.png",
-      "target_image": "images/dress-val-0001-target.png"
+      "target_image": "images/dress-val-0001-target.jpeg"
     },
     "dress-val-0008": {
       "query_text": "is longer and less casual and sleeveless. is a sleeveless black dress.",
       "reference_image": "images/dress-val-0008-reference.png",
-      "target_image": "images/dress-val-0008-target.png"
+      "target_image": "images/dress-val-0008-target.jpeg"
     },
     "dress-val-0013": {
       "query_text": "is white with black polka dots. is not see through.",
       "reference_image": "images/dress-val-0013-reference.png",
-      "target_image": "images/dress-val-0013-target.png"
+      "target_image": "images/dress-val-0013-target.jpeg"
     },
     "shirt-val-0001": {
       "query_text": "is solid white. is a lighter color.",
       "reference_image": "images/shirt-val-0001-reference.png",
-      "target_image": "images/shirt-val-0001-target.png"
+      "target_image": "images/shirt-val-0001-target.jpeg"
     },
     "shirt-val-0002": {
       "query_text": "is green with a four leaf clover. is green and has no text.",
       "reference_image": "images/shirt-val-0002-reference.png",
-      "target_image": "images/shirt-val-0002-target.png"
+      "target_image": "images/shirt-val-0002-target.jpeg"
     },
     "shirt-val-0015": {
       "query_text": "red and grey stripes. has longer sleeves and is a full button up.",
       "reference_image": "images/shirt-val-0015-reference.png",
-      "target_image": "images/shirt-val-0015-target.png"
+      "target_image": "images/shirt-val-0015-target.jpeg"
     },
     "toptee-val-0003": {
       "query_text": "is yellow with fringe. is yellow with shorter sleeves.",
       "reference_image": "images/toptee-val-0003-reference.png",
-      "target_image": "images/toptee-val-0003-target.png"
+      "target_image": "images/toptee-val-0003-target.jpeg"
     },
     "toptee-val-0005": {
       "query_text": "has longer lace sleeves in white. Is longer sleeved.",
       "reference_image": "images/toptee-val-0005-reference.png",
-      "target_image": "images/toptee-val-0005-target.png"
+      "target_image": "images/toptee-val-0005-target.jpeg"
     },
     "toptee-val-0009": {
       "query_text": "has a black color and no v-neck. is darker and has a higher neckline.",
       "reference_image": "images/toptee-val-0009-reference.png",
-      "target_image": "images/toptee-val-0009-target.png"
+      "target_image": "images/toptee-val-0009-target.jpeg"
     }
   },
   "samples": [

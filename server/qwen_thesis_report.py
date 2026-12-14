@@ -93,6 +93,8 @@ def summarize_vram(case, output, query_ids, repeats, trials):
 
 
 def build_report(run, payload, images_dir, repeats):
+    from PIL import Image
+
     query_ids = [query["query_id"] for query in payload["queries"]]
     formats, memory, measurements, candidates = [], [], [], []
     for case, output in payload["cases"].items():
@@ -118,15 +120,15 @@ def build_report(run, payload, images_dir, repeats):
     assets.mkdir(parents=True, exist_ok=True)
     queries = {}
     for query in payload["queries"]:
+        query_id = query["query_id"]
+        entry = {"query_text": query["query_text"]}
         for source, role in ((run / query["prepared_image"], "reference"),
                              (images_dir / query["target_image"], "target")):
-            filename = f'{query["query_id"]}-{role}.png'
+            with Image.open(source) as image:
+                filename = f"{query_id}-{role}.{image.format.lower()}"
             copyfile(source, assets / filename)
-        queries[query["query_id"]] = {
-            "query_text": query["query_text"],
-            "reference_image": f'images/{query["query_id"]}-reference.png',
-            "target_image": f'images/{query["query_id"]}-target.png',
-        }
+            entry[f"{role}_image"] = f"images/{filename}"
+        queries[query_id] = entry
 
     SystemRandom().shuffle(candidates)
     samples, key = [], {}
