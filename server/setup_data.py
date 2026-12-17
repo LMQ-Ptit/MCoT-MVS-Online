@@ -58,7 +58,8 @@ def main():
     parser.add_argument("--images-only", action="store_true", help="Prepare only the FashionIQ image dataset.")
     args = parser.parse_args()
     root = Path(os.environ.get("MCOT_DATA_DIR", Path.home() / "mcot-data")).expanduser()
-    queries = json.loads(Path(__file__).with_name("queries.json").read_text(encoding="utf-8"))["queries"]
+    manifest = Path(__file__).resolve().parents[1] / "configs/fashioniq_qwen_queries.json"
+    queries = json.loads(manifest.read_text(encoding="utf-8"))["queries"]
     images = sorted({f"{query[field]}.png" for query in queries for field in ("candidate", "target")})
     image_dataset = ("thichuy/fashion-iq-images", images)
     datasets = [image_dataset] if args.images_only else [

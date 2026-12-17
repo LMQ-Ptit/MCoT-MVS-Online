@@ -1,9 +1,10 @@
 torch==2.3.1
+torchvision==0.18.1
 open_clip_torch==2.32.0
 opencv-python==4.11.0.86
 pillow==11.1.0
 tqdm==4.65.2
 supervision==0.25.1
-pandas
-hydra-core
-iopath
+pandas==2.2.3
+hydra-core==1.3.2
+iopath==0.1.10

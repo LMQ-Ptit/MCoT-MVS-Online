@@ -66,7 +66,7 @@ from PIL import Image, ImageOps
 
 prepared_manifest = RUN_DIR / "prepared_queries.json"
 prepared_manifest.unlink(missing_ok=True)
-data_path = Path(DATA_PATH) if DATA_PATH else Path(__file__).with_name("queries.json")
+data_path = Path(DATA_PATH) if DATA_PATH else Path(__file__).resolve().parents[1] / "configs/fashioniq_qwen_queries.json"
 benchmark_data = json.loads(data_path.read_text(encoding="utf-8-sig"))
 queries = benchmark_data["queries"]
 if not queries:

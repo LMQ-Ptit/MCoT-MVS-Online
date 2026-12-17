@@ -8,16 +8,55 @@
 
 </div>
 
+## Cấu trúc bàn giao
+
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `requirements.txt`, `setup.sh` | Phụ thuộc môi trường chính và script cài đặt Kaggle. |
+| `configs/`, `sample_data/` | Manifest benchmark Qwen và bộ ba truy vấn Toptee để chạy thử. |
+| `src/`, `segment/`, `data/` | CIR, suy luận Qwen, huấn luyện, đánh giá, phân đoạn ảnh và metadata FashionIQ/CIRR. |
+| `server/` | API FastAPI và các launcher RunPod. |
+| `notebooks/` | Bốn notebook Kaggle tái hiện môi trường gốc và một notebook đọc kết quả A40 đã lưu. |
+| `docs/` | Tài liệu tích hợp và kết quả benchmark. |
+
+### Chạy thử trên RunPod
+
+Trên Pod Linux có một GPU phù hợp, chuẩn bị Python 3.10 và 3.11 hoặc `uv` theo mục cài đặt bên dưới. Dùng một volume tại `/workspace` để lưu dữ liệu và môi trường qua các lần khởi động Pod.
+
+```bash
+cd /workspace
+git clone --branch quylm_server_gpu_clean_code https://github.com/LMQ-Ptit/MCoT-MVS-Online.git
+cd MCoT-MVS-Online
+export MCOT_DATA_DIR=/workspace/mcot-data
+export HF_HOME=/workspace/huggingface
+export UV_PYTHON_INSTALL_DIR=/workspace/uv-python
+bash server/setup.sh service
+bash server/setup.sh data
+bash server/setup.sh data --check
+bash server/run_section_3.sh start
+```
+
+Cấp `MCOT_SEARCH_API_KEY` và `MCOT_SEARCH_JWT_SECRET` trước lệnh `start` theo mục 3 bên dưới. Launcher kiểm tra token, truy xuất một ảnh và truy xuất batch. Để benchmark nhanh trên ba mẫu Toptee hoặc xem số liệu A40 trên máy không có GPU, dùng các ví dụ trong [sample_data/README.md](sample_data/README.md).
+
+| Môi trường | Công việc |
+| --- | --- |
+| `.venvs/backend`, PyTorch 2.3.1/cu121 và `requirements.txt` | FastAPI, phân đoạn, CIR, Recall và điều phối benchmark pipeline. |
+| `.venvs/vllm`, vLLM 0.9.2/cu126 | Phục vụ Qwen cho API và benchmark pipeline. |
+| `.venvs/qwen-bench`, vLLM 0.10.2/cu128 | Benchmark riêng các cấu hình Qwen và xuất số liệu Bảng 4.8–4.10. |
+| `.venvs/data-kagglehub`, Python 3.11 | Tải ảnh, checkpoint và Gallery từ Kaggle. |
+
+Notebook Kaggle giữ nhánh checkout ghi trong cell để tái hiện cách chạy cũ. Nhật ký đánh giá trong `docs/` cũng giữ các đường dẫn đúng ở thời điểm thực nghiệm. Notebook [qwen_a40_results.ipynb](notebooks/qwen_a40_results.ipynb) có output từ CSV đã lưu và có thể chạy lại bằng Python chuẩn.
+
 ## Chạy trên RunPod với một GPU
 
 Nhánh `quylm_server_gpu` chạy Qwen2.5-VL-3B GPTQ Int4, RAM++, Grounding DINO, SAM 2.1, OpenCLIP và CIR trên cùng thiết bị `cuda:0`. vLLM phục vụ Qwen qua cổng nội bộ 8001. FastAPI nạp các mô hình thị giác một lần và phục vụ cổng 8000. Gallery của danh mục đang chạy nằm trong RAM và được xếp hạng bằng CPU. Backend có thể gửi nhiều cặp ảnh–văn bản trong một request.
 
 | Công việc trước đây trên Kaggle | Lệnh trong Pod |
 | --- | --- |
-| `run_kaggle.ipynb` — search đơn và batch | `bash server/run_section_3.sh start` |
-| `run_validate_kaggle.ipynb` — Recall@10/50 | `bash server/run_section_4.sh` |
-| `benchmark_pipeline_batch_kaggle.ipynb` — toàn pipeline và bảng 4.6–4.8 | `bash server/run_section_5.sh` |
-| `benchmark_qwen_kaggle.ipynb` — so sánh 8 cấu hình Qwen, Bảng 4.9–4.10 | `bash server/run_qwen_tables.sh` |
+| [Tìm ảnh đơn và batch](notebooks/run_kaggle.ipynb) | `bash server/run_section_3.sh start` |
+| [Recall@10/50](notebooks/run_validate_kaggle.ipynb) | `bash server/run_section_4.sh` |
+| [Benchmark toàn pipeline](notebooks/benchmark_pipeline_batch_kaggle.ipynb) | `bash server/run_section_5.sh` |
+| [So sánh 8 cấu hình Qwen](notebooks/benchmark_qwen_kaggle.ipynb) | `bash server/run_qwen_tables.sh` |
 
 ### 0. SSH vào Pod và mở Codex CLI
 
@@ -66,7 +105,7 @@ Clone mã nguồn trong lần đầu. Nếu repo đã có, chuyển thẳng vào
 
 ```bash
 cd /workspace
-git clone --branch quylm_server_gpu https://github.com/LMQ-Ptit/MCoT-MVS-Online.git
+git clone --branch quylm_server_gpu_clean_code https://github.com/LMQ-Ptit/MCoT-MVS-Online.git
 cd /workspace/MCoT-MVS-Online
 codex --approve-for-me
 ```
@@ -225,7 +264,7 @@ bash /workspace/MCoT-MVS-Online/server/run_qwen_tables.sh
 MCOT_CASES=3b-gptq bash /workspace/MCoT-MVS-Online/server/run_qwen_tables.sh
 ```
 
-Chạy trên GPU trống. Launcher dùng lại môi trường và ảnh đã có trên Pod, hoặc cài môi trường benchmark và tải bộ ảnh FashionIQ từ Kaggle khi thiếu. Mặc định chạy 8 cấu hình 3B và 7B gồm FP16, NF4, AWQ và GPTQ. Mỗi cấu hình dùng một tiến trình trên GPU 0, gồm cả 7B FP16. Worker làm nóng từng truy vấn rồi đo 9 truy vấn dùng chung trong `server/queries.json`, mỗi truy vấn 5 lượt. Thời gian nạp model được tính từ snapshot đã tải về. Phép đo suy luận tắt prefix cache và cache tiền xử lý ảnh.
+Chạy trên GPU trống. Launcher dùng lại môi trường và ảnh đã có trên Pod, hoặc cài môi trường benchmark và tải bộ ảnh FashionIQ từ Kaggle khi thiếu. Mặc định chạy 8 cấu hình 3B và 7B gồm FP16, NF4, AWQ và GPTQ. Mỗi cấu hình dùng một tiến trình trên GPU 0, gồm cả 7B FP16. Worker làm nóng từng truy vấn rồi đo 9 truy vấn dùng chung trong `configs/fashioniq_qwen_queries.json`, mỗi truy vấn 5 lượt. Thời gian nạp model được tính từ snapshot đã tải về. Phép đo suy luận tắt prefix cache và cache tiền xử lý ảnh.
 
 Đặt `MCOT_QWEN_ENV_DIR` và `HF_HOME` trước khi chạy để chọn ổ có đủ chỗ cho môi trường Python và checkpoint. Mặc định môi trường nằm ở `.venvs/qwen-bench`, cache model nằm ở `/workspace/huggingface`.
 

@@ -10,22 +10,8 @@ from PIL import Image
 from transformers import AutoProcessor
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from qwen_response import parse_model_response
 from vllm_extractor import COT_SYSTEM_PROMPT, COT_USER_PROMPT_TEMPLATE
-
-
-def parse_model_response(raw_text):
-    decoder = json.JSONDecoder()
-    keys = ("target", "retained", "deleted")
-    for index, char in enumerate(raw_text):
-        if char != "{":
-            continue
-        try:
-            obj, _ = decoder.raw_decode(raw_text, index)
-        except ValueError:
-            continue
-        if isinstance(obj, dict) and all(isinstance(obj.get(key), str) and obj[key].strip() for key in keys):
-            return {key: obj[key] for key in keys}
-    return None
 
 
 def vllm_infer(spec):

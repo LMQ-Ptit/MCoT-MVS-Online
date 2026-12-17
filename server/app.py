@@ -26,6 +26,7 @@ REPO_DIR = Path(__file__).resolve().parents[1]
 for path in (REPO_DIR, REPO_DIR / "src", REPO_DIR / "segment"):
     sys.path.insert(0, str(path))
 
+from qwen_response import parse_model_response
 from vllm_extractor import COT_SYSTEM_PROMPT, COT_USER_PROMPT_TEMPLATE, DEFAULT_VLLM_MODEL, MCoTExtractor
 
 DATA_DIR = Path(os.environ.get("MCOT_DATA_DIR", Path.home() / "mcot-data"))
@@ -74,25 +75,6 @@ def measure_chat_completion(create):
         })
         return response
     return traced_create
-
-
-def strict_output_ok(content):
-    if not isinstance(content, str):
-        return False
-    decoder = json.JSONDecoder()
-    for index, char in enumerate(content):
-        if char != "{":
-            continue
-        try:
-            value, _ = decoder.raw_decode(content, index)
-        except ValueError:
-            continue
-        if isinstance(value, dict) and all(
-            isinstance(value.get(key), str) and value[key].strip()
-            for key in ("target", "retained", "deleted")
-        ):
-            return True
-    return False
 
 
 def qwen_probe_messages(image_path, text):
@@ -231,7 +213,7 @@ def run_mcot(extractor, image, text):
     telemetry["extract_ms"] = (finished - started) * 1000
     telemetry["before_api_ms"] = (telemetry.pop("api_started_at") - started) * 1000
     telemetry["after_api_ms"] = (finished - telemetry.pop("api_finished_at")) * 1000
-    telemetry["raw_json_ok"] = strict_output_ok(telemetry.pop("content"))
+    telemetry["raw_json_ok"] = parse_model_response(telemetry.pop("content")) is not None
     return result, telemetry["extract_ms"], telemetry
 
 

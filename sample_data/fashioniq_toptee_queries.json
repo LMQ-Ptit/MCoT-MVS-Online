@@ -1,0 +1,39 @@
+{
+  "dataset": "FashionIQ",
+  "split": "validation",
+  "queries": [
+    {
+      "query_id": "toptee-val-0003",
+      "category": "toptee",
+      "candidate": "B00BM27KWQ",
+      "target": "B007TGJOMS",
+      "captions": [
+        "is yellow with fringe",
+        "is yellow with shorter sleeves"
+      ],
+      "query_text": "is yellow with fringe. is yellow with shorter sleeves."
+    },
+    {
+      "query_id": "toptee-val-0005",
+      "category": "toptee",
+      "candidate": "B00B02GQ1E",
+      "target": "B00BB1UAMU",
+      "captions": [
+        "has longer lace sleeves in white",
+        "Is longer sleeved"
+      ],
+      "query_text": "has longer lace sleeves in white. Is longer sleeved."
+    },
+    {
+      "query_id": "toptee-val-0009",
+      "category": "toptee",
+      "candidate": "B00ADM33S6",
+      "target": "B004045DEA",
+      "captions": [
+        "has a black color and no v-neck",
+        "is darker and has a higher neckline"
+      ],
+      "query_text": "has a black color and no v-neck. is darker and has a higher neckline."
+    }
+  ]
+}
